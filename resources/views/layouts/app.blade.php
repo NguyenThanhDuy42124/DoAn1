@@ -5,21 +5,24 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta http-equiv="X-UA-Compatible" content="ie=edge">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    @vite(['resources/css/layouts.css'])
-    @vite(['resources/js/app.js'])
-    <title>@yield('title', 'Trang chủ cửa hàng')</title>
+    @vite(['resources/css/tokens.css', 'resources/css/base.css', 'resources/css/layouts.css', 'resources/css/auth.css', 'resources/js/app.js'])
+    <title>@yield('title', 'DDK Mobile Market — Thiết bị di động & Công nghệ')</title>
     @stack('styles')
     @livewireStyles
 </head>
 
-<body class="d-flex flex-column min-vh-100">
+<body class="storefront-body d-flex flex-column min-vh-100">
+    <a class="skip-link" href="#main-content">Bỏ qua điều hướng</a>
 
     @include('layouts.navbar')
 
-
-    <main class="flex-fill mt-0 pt-4">
+    <main id="main-content" class="storefront-main flex-fill">
         @if (isset($slot))
             {{ $slot }}
         @else
@@ -27,176 +30,91 @@
         @endif
     </main>
 
-
-    <footer class="py-5 mt-auto border-top">
+    <footer class="storefront-footer mt-auto">
         <div class="container">
-            <div class="row">
-
-                <div class="col-lg-3 col-md-6 mb-4 mb-lg-0">
-                    <h6 class="text-uppercase fw-bold mb-4">Hỗ Trợ Khách Hàng</h6>
-                    <ul class="list-unstyled mb-3">
-                        <li class="mb-2">
-                            <span class="fw-semibold">Hotline:</span>
-                            <a href="tel:18000001" class="text-muted text-decoration-none">1800.0001</a>
+            <div class="row g-4">
+                <div class="col-6 col-lg-3">
+                    <h6>Hỗ trợ khách hàng</h6>
+                    <ul class="list-unstyled d-flex flex-column gap-2 mb-0">
+                        <li>
+                            <span class="text-muted">Hotline:</span>
+                            <a href="tel:18000001" class="font-mono">1800.0001</a>
                         </li>
-                        <li class="mb-2">
-                            <span class="fw-semibold">Email:</span>
-                            <a href="mailto:truongduy112098@gmail.com"
-                                class="text-muted text-decoration-none">hotro@ddkm.com</a>
+                        <li>
+                            <span class="text-muted">Email:</span>
+                            <a href="mailto:truongduy112098@gmail.com">hotro@ddkm.com</a>
                         </li>
-                        <li class="mb-2">
-                            {{-- Cập nhật --}}
-                            <a href="{{ route('pages.faq') }}" class="text-muted text-decoration-none">Câu hỏi thường
-                                gặp</a>
-                        </li>
-                        <li class="mb-2">
-                            {{-- Cập nhật --}}
-                            <a href="{{ route('pages.warranty') }}" class="text-muted text-decoration-none">Chính sách
-                                bảo hành</a>
-                        </li>
-                        <li class="mb-2">
-                            {{-- Cập nhật --}}
-                            <a href="{{ route('pages.return') }}" class="text-muted text-decoration-none">Chính sách đổi
-                                trả</a>
-                        </li>
+                        <li><a href="{{ route('pages.faq') }}">Câu hỏi thường gặp</a></li>
+                        <li><a href="{{ route('pages.warranty') }}">Chính sách bảo hành</a></li>
+                        <li><a href="{{ route('pages.return') }}">Chính sách đổi trả</a></li>
                     </ul>
                 </div>
 
-                <div class="col-lg-3 col-md-6 mb-4 mb-lg-0">
-                    <h6 class="text-uppercase fw-bold mb-4">Kênh Người Bán</h6>
-                    <ul class="list-unstyled mb-0">
-                        <li class="mb-2">
-                            <a href="/dashboard" class="text-muted text-decoration-none">Đăng ký bán hàng</a>
-                        </li>
-                        <li class="mb-2">
-                            {{-- Đã cập nhật --}}
-                            <a href="{{ route('pages.seller-support') }}" class="text-muted text-decoration-none">Hỗ trợ
-                                Người Bán</a>
-                        </li>
-                        <li class="mb-2">
-                            {{-- Đã cập nhật --}}
-                            <a href="{{ route('pages.marketplace-rules') }}" class="text-muted text-decoration-none">Quy
-                                chế hoạt động Sàn</a>
-                        </li>
+                <div class="col-6 col-lg-3">
+                    <h6>Kênh người bán</h6>
+                    <ul class="list-unstyled d-flex flex-column gap-2 mb-0">
+                        <li><a href="/dashboard">Đăng ký bán hàng</a></li>
+                        <li><a href="{{ route('pages.seller-support') }}">Hỗ trợ người bán</a></li>
+                        <li><a href="{{ route('pages.marketplace-rules') }}">Quy chế hoạt động sàn</a></li>
                     </ul>
                 </div>
 
-                <div class="col-lg-3 col-md-6 mb-4 mb-lg-0">
-                    <h6 class="text-uppercase fw-bold mb-4">Thông tin & Chính sách</h6>
-                    <ul class="list-unstyled mb-0">
-                        <li class="mb-2">
-                            {{-- Cập nhật --}}
-                            <a href="{{ route('pages.about') }}" class="text-muted text-decoration-none">Giới thiệu DDK
-                                Mobile Market</a>
-                        </li>
-                        <li class="mb-2">
-                            {{-- Cập nhật --}}
-                            <a href="{{ route('pages.careers') }}" class="text-muted text-decoration-none">Tuyển
-                                dụng</a>
-                        </li>
-                        <li class="mb-2">
-                            {{-- Cập nhật --}}
-                            <a href="{{ route('pages.privacy') }}" class="text-muted text-decoration-none">Chính sách
-                                bảo mật</a>
-                        </li>
-                        <li class="mb-2">
-                            {{-- Cập nhật --}}
-                            <a href="{{ route('pages.terms') }}" class="text-muted text-decoration-none">Điều khoản sử
-                                dụng</a>
-                        </li>
+                <div class="col-6 col-lg-3">
+                    <h6>Thông tin và chính sách</h6>
+                    <ul class="list-unstyled d-flex flex-column gap-2 mb-0">
+                        <li><a href="{{ route('pages.about') }}">Giới thiệu DDK Mobile Market</a></li>
+                        <li><a href="{{ route('pages.careers') }}">Tuyển dụng</a></li>
+                        <li><a href="{{ route('pages.privacy') }}">Chính sách bảo mật</a></li>
+                        <li><a href="{{ route('pages.terms') }}">Điều khoản sử dụng</a></li>
                     </ul>
                 </div>
 
-                <div class="col-lg-3 col-md-6 mb-4 mb-lg-0">
-                    <h6 class="text-uppercase fw-bold mb-4">Kết nối với chúng tôi</h6>
-
-                    <div class="d-flex mb-4">
-                        <a href="#" class="text-muted me-3" aria-label="Facebook" target="_blank">
-                            <i class="fab fa-facebook-f fa-lg"></i>
-                        </a>
-                        <a href="#" class="text-muted me-3" aria-label="Instagram" target="_blank">
-                            <i class="fab fa-instagram fa-lg"></i>
-                        </a>
-                        <a href="#" class="text-muted me-3" aria-label="Youtube" target="_blank">
-                            <i class="fab fa-youtube fa-lg"></i>
-                        </a>
-                        <a href="#" class="text-muted" aria-label="Tiktok" target="_blank">
-                            <i class="fab fa-tiktok fa-lg"></i>
-                        </a>
+                <div class="col-6 col-lg-3">
+                    <h6>Kết nối với chúng tôi</h6>
+                    <div class="d-flex gap-3 mb-4">
+                        <a href="#" aria-label="Facebook" target="_blank"><i class="fab fa-facebook-f"></i></a>
+                        <a href="#" aria-label="Instagram" target="_blank"><i class="fab fa-instagram"></i></a>
+                        <a href="#" aria-label="Youtube" target="_blank"><i class="fab fa-youtube"></i></a>
+                        <a href="#" aria-label="Tiktok" target="_blank"><i class="fab fa-tiktok"></i></a>
                     </div>
 
-                    <h6 class="text-uppercase fw-bold mb-4">Phương thức thanh toán</h6>
-                    <div class="d-flex flex-wrap" style="font-size: 2rem;">
-                        <i class="fab fa-cc-visa me-2 mb-2 text-muted" title="Visa"></i>
-                        <i class="fab fa-cc-mastercard me-2 mb-2 text-muted" title="Mastercard"></i>
-                        <i class="fab fa-cc-jcb me-2 mb-2 text-muted" title="JCB"></i>
-                        <i class="fab fa-paypal me-2 mb-2 text-muted" title="Paypal"></i>
+                    <h6>Phương thức thanh toán</h6>
+                    <div class="d-flex flex-wrap gap-2 fs-4 text-muted">
+                        <i class="fab fa-cc-visa" title="Visa"></i>
+                        <i class="fab fa-cc-mastercard" title="Mastercard"></i>
+                        <i class="fab fa-cc-jcb" title="JCB"></i>
+                        <i class="fab fa-paypal" title="Paypal"></i>
                     </div>
                 </div>
-
             </div>
 
-            <div class="text-center pt-4 mt-4 border-top">
-                <p class="mb-1 text-muted">&copy; {{ date('Y') }} DDK Mobile Market.</p>
-                <p class="mb-0 text-muted small">
-                    DDK Mobile Market | Địa chỉ: 255 Đường Nguyễn Văn Cừ, Phường Cái Khế, TP. Cần Thơ
-                </p>
+            <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2 pt-4 mt-4 border-top small text-muted">
+                <span>&copy; {{ date('Y') }} DDK Mobile Market</span>
+                <span>255 Đường Nguyễn Văn Cừ, Phường Cái Khế, TP. Cần Thơ</span>
             </div>
         </div>
     </footer>
 
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js" data-livewire-eval="false">
-    </script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" data-livewire-eval="false"></script>
     @livewireScripts
     @if (config('chatify.pusher.key') != null)
-        <button type="button" id="chat-bubble" class="btn btn-primary shadow rounded-circle"
+        <button type="button" id="chat-bubble" class="btn btn-primary" aria-label="Mở tin nhắn"
             onclick="window.location.href='{{ route('chatify') }}'">
-            {{-- Nút chat đã dùng icon 'bi' từ navbar, ta giữ nguyên --}}
             <i class="bi bi-chat-dots-fill"></i>
         </button>
     @endif
-    <script>
+    <script data-livewire-eval="false">
         document.addEventListener('DOMContentLoaded', function() {
-
-            // Xử lý hover cho Mega Menu
-            const megaMenuItems = document.querySelectorAll('.mega-menu-item');
-            const megaMenuContents = document.querySelectorAll('.mega-menu-content');
-
-            megaMenuItems.forEach(item => {
-                // Dùng 'mouseenter' (rê chuột vào)
-                item.addEventListener('mouseenter', function() {
-
-                    // 1. Xóa 'active' khỏi TẤT CẢ các mục L1
-                    megaMenuItems.forEach(i => i.classList.remove('active'));
-
-                    // 2. Thêm 'active' cho mục L1 đang được hover
-                    this.classList.add('active');
-
-                    // 3. Lấy ID của nội dung L2 cần hiển thị (từ 'data-target')
-                    const targetId = this.getAttribute('data-target');
-
-                    // 4. Ẩn TẤT CẢ nội dung L2
-                    megaMenuContents.forEach(content => {
-                        content.style.display = 'none';
-                        content.classList.remove('active');
-                    });
-
-                    // 5. Hiển thị nội dung L2 tương ứng
-                    const targetContent = document.querySelector(targetId);
-                    if (targetContent) {
-                        targetContent.style.display = 'block';
-                        targetContent.classList.add('active');
-                    }
+            const megaMenuEl = document.querySelector('.mega-menu');
+            if (megaMenuEl) {
+                megaMenuEl.addEventListener('click', function(e) {
+                    e.stopPropagation();
                 });
-            });
-
-            // (Tùy chọn) Ngăn dropdown tự đóng khi click bên trong menu
-            document.querySelector('.mega-menu').addEventListener('click', function(e) {
-                e.stopPropagation();
-            });
+            }
         });
     </script>
     @stack('modals')
+    @stack('scripts')
 </body>
 
 </html>

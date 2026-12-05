@@ -1,145 +1,166 @@
 @extends('layouts.app')
 
-{{-- Tiêu đề trang (Lấy tự động từ tên sản phẩm) --}}
 @section('title', $product->name)
 
 @section('content')
-<div class="container mb-5">
+<div class="container">
+    <nav aria-label="Breadcrumb" class="mb-3">
+        <ol class="breadcrumb small mb-0">
+            <li class="breadcrumb-item"><a href="{{ route('home') }}" class="text-decoration-none">Trang chủ</a></li>
+            <li class="breadcrumb-item"><a href="{{ route('products.list') }}" class="text-decoration-none">Sản phẩm</a></li>
+            <li class="breadcrumb-item active text-truncate" style="max-width: 260px;" aria-current="page">{{ $product->name }}</li>
+        </ol>
+    </nav>
 
+    @auth
+        @php
+            $restrictedStatuses = ['Pending', 'Rejected', 'Hidden'];
+        @endphp
+        @if (in_array($product->status, $restrictedStatuses) && (auth()->user()->role === 'admin' || auth()->user()->id === $seller->id))
+            <div class="surface-card p-3 px-4 mb-4 d-flex flex-wrap justify-content-between align-items-center gap-3 border-warning">
+                <span class="fw-semibold text-warning mb-0">
+                    <i class="bi bi-eye me-1"></i> Xem trước sản phẩm ({{ $product->status }})
+                </span>
+                @if (auth()->user()->role === 'admin')
+                    @livewire('admin.product-approval', ['productId' => $product->id])
+                @elseif (auth()->user()->id === $seller->id)
+                    <a href="{{ route('seller.products.index') }}" class="btn btn-outline-primary btn-sm">
+                        <i class="bi bi-arrow-left me-1"></i> Trở về quản lý sản phẩm
+                    </a>
+                @endif
+            </div>
+        @endif
+    @endauth
 
-    <div class="card shadow-sm border-0" style="border-radius: 16px;"> {{-- Bo góc thẻ chính --}}
-        @auth
-            @php
-                $restrictedStatuses = ['Pending', 'Rejected', 'Hidden'];
-            @endphp
-
-            @if(in_array($product->status, $restrictedStatuses) &&
-            (auth()->user()->role === 'admin' || auth()->user()->id === $seller->id))
-                <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center" style="border-radius: 16px 16px 0 0;">
-                    <h4 class="mb-0 fw-bold text-danger">
-                        Demo sản phẩm sau khi lên sàn
-                    </h4>
-
-                    @if(auth()->user()->role === 'admin')
-                        @livewire('admin.product-approval', ['productId' => $product->id])
-                    @elseif(auth()->user()->id === $seller->id)
-                        <a href="{{ route('seller.products.index') }}" class="btn btn-outline-success btn-sm">
-                            ← Trở về trang quản lý sản phẩm
-                        </a>
-                    @endif
-                </div>
-            @endif
-        @endauth
-
-        <div class="card-body p-4 p-md-5">
-            <div class="row g-5">
-
-                {{-- ============================================= --}}
-                {{-- CỘT BÊN TRÁI (HÌNH ẢNH, MÔ TẢ, THÔNG SỐ, ĐÁNH GIÁ) --}}
-                {{-- ============================================= --}}
-                <div class="col-lg-8">
-                    <div class="row g-4">
-
-                        {{-- PHẦN HÌNH ẢNH SẢN PHẨM (Giữ nguyên) --}}
-                        <div class="col-lg-6">
-                            @if($product && $product->images->count() > 0)
-                                <div id="productCarousel" class="carousel slide mb-3" data-bs-ride="carousel">
-                                    <div class="carousel-inner rounded border" style="background-color: #f8f9fa;">
-                                        @foreach($product->images as $index => $image)
-                                            <div class="carousel-item {{ $loop->first ? 'active' : '' }}">
-                                                <div class="ratio ratio-1x1">
-                                                    <img src="{{ asset('storage/' . $image->image_path) }}" class="d-block w-100 h-100 rounded" style="object-fit: contain; object-position: center;" alt="{{ $product->name }} - ảnh {{ $index + 1 }}">
-                                                </div>
+    <div class="row g-4">
+        <div class="col-lg-8">
+            {{-- Tổng quan sản phẩm --}}
+            <div class="surface-card p-4 mb-4">
+                <div class="row g-4">
+                    <div class="col-md-6">
+                        @if ($product && $product->images->count() > 0)
+                            <div id="productCarousel" class="carousel slide mb-3" data-bs-ride="carousel">
+                                <div class="carousel-inner rounded border" style="background-color: var(--bg-subtle);">
+                                    @foreach ($product->images as $index => $image)
+                                        <div class="carousel-item {{ $loop->first ? 'active' : '' }}">
+                                            <div class="ratio ratio-1x1">
+                                                <img src="{{ asset('storage/' . $image->image_path) }}"
+                                                    class="d-block w-100 h-100 rounded"
+                                                    style="object-fit: contain; object-position: center;"
+                                                    alt="{{ $product->name }} - ảnh {{ $index + 1 }}">
                                             </div>
-                                        @endforeach
-                                    </div>
-                                    @if($product->images->count() > 1)
-                                        <button class="carousel-control-prev" type="button" data-bs-target="#productCarousel" data-bs-slide="prev">
-                                            <span class="carousel-control-prev-icon" aria-hidden="true"></span>
-                                            <span class="visually-hidden">Previous</span>
-                                        </button>
-                                        <button class="carousel-control-next" type="button" data-bs-target="#productCarousel" data-bs-slide="next">
-                                            <span class="carousel-control-next-icon" aria-hidden="true"></span>
-                                            <span class="visually-hidden">Next</span>
-                                        </button>
-                                    @endif
+                                        </div>
+                                    @endforeach
                                 </div>
+                                @if ($product->images->count() > 1)
+                                    <button class="carousel-control-prev" type="button" data-bs-target="#productCarousel" data-bs-slide="prev">
+                                        <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+                                        <span class="visually-hidden">Trước</span>
+                                    </button>
+                                    <button class="carousel-control-next" type="button" data-bs-target="#productCarousel" data-bs-slide="next">
+                                        <span class="carousel-control-next-icon" aria-hidden="true"></span>
+                                        <span class="visually-hidden">Tiếp</span>
+                                    </button>
+                                @endif
+                            </div>
 
-                                <div class="d-flex flex-wrap justify-content-center" style="gap: 10px;">
-                                    @foreach($product->images as $index => $image)
-                                        <button type="button" data-bs-target="#productCarousel" data-bs-slide-to="{{ $index }}" class="{{ $loop->first ? 'active' : '' }} border rounded p-1" aria-current="{{ $loop->first ? 'true' : 'false' }}" aria-label="Slide {{ $index + 1 }}" style="width: 70px; height: 70px; background-color: #f8f9fa;">
-                                            <img src="{{ asset('storage/' . $image->image_path) }}" class="d-block w-100 h-100 rounded" style="object-fit: contain;" alt="thumbnail {{ $index + 1 }}">
+                            @if ($product->images->count() > 1)
+                                <div class="d-flex flex-wrap gap-2">
+                                    @foreach ($product->images as $index => $image)
+                                        <button type="button" data-bs-target="#productCarousel" data-bs-slide-to="{{ $index }}"
+                                            class="{{ $loop->first ? 'active' : '' }} border rounded p-1 bg-white"
+                                            aria-current="{{ $loop->first ? 'true' : 'false' }}"
+                                            aria-label="Ảnh {{ $index + 1 }}"
+                                            style="width: 64px; height: 64px;">
+                                            <img src="{{ asset('storage/' . $image->image_path) }}"
+                                                class="d-block w-100 h-100 rounded" style="object-fit: contain;"
+                                                alt="Thumbnail {{ $index + 1 }}">
                                         </button>
                                     @endforeach
                                 </div>
-                            @else
-                                <div class="ratio ratio-1x1 border rounded" style="background-color: #f8f9fa;">
-                                    <img src="{{ asset('storage/product_images/default.jpg') }}" class="d-block w-100 h-100 rounded" style="object-fit: contain; object-position: center;" alt="Ảnh sản phẩm mặc định">
-                                </div>
+                            @endif
+                        @else
+                            <div class="ratio ratio-1x1 border rounded" style="background-color: var(--bg-subtle);">
+                                <img src="{{ asset('storage/product_images/default.jpg') }}"
+                                    class="d-block w-100 h-100 rounded"
+                                    style="object-fit: contain; object-position: center;" alt="Ảnh sản phẩm mặc định">
+                            </div>
+                        @endif
+                    </div>
+
+                    <div class="col-md-6 d-flex flex-column">
+                        <div class="d-flex flex-wrap gap-2 mb-2">
+                            @if ($product->brand)
+                                <span class="badge bg-light text-dark border">{{ $product->brand->name }}</span>
+                            @endif
+                            @if ($product->category)
+                                <span class="badge bg-light text-secondary border">{{ $product->category->name }}</span>
                             @endif
                         </div>
 
-                        {{-- PHẦN THÔNG TIN SẢN PHẨM (Giữ nguyên) --}}
-                        <div class="col-lg-6">
-                            <h1 class="h3 fw-bold mb-3">{{ $product->name }}</h1>
-                            <div class="d-flex align-items-center mb-3">
-                                <div class="text-warning me-2">
-                                    @php $rating = $product->reviews_avg_rating ?? 0; @endphp
-                                    @foreach(range(1, 5) as $star)
-                                        <i class="{{ $rating >= $star ? 'fas fa-star' : ($rating >= $star - 0.5 ? 'fas fa-star-half-alt' : 'far fa-star') }}"></i>
-                                    @endforeach
-                                </div>
-                                <span class="text-muted">({{ $product->reviews_count ?? 0 }} đánh giá)</span>
-                            </div>
+                        <h1 class="h4 mb-2">{{ $product->name }}</h1>
 
-                            <div class="mb-3">
-                                @if($product->brand)
-                                    <span class="badge bg-secondary me-2">Thương hiệu: {{ $product->brand->name }}</span>
-                                @endif
-                                @if($product->category)
-                                    <span class="badge bg-info text-dark">Danh mục: {{ $product->category->name }}</span>
-                                @endif
-                            </div>
+                        <div class="d-flex align-items-center gap-2 mb-3 small">
+                            <span class="text-warning">
+                                @php $rating = $product->reviews_avg_rating ?? 0; @endphp
+                                @foreach (range(1, 5) as $star)
+                                    <i class="bi {{ $rating >= $star ? 'bi-star-fill' : ($rating >= $star - 0.5 ? 'bi-star-half' : 'bi-star') }}"></i>
+                                @endforeach
+                            </span>
+                            <span class="text-muted tabular-nums">({{ $product->reviews_count ?? 0 }} đánh giá)</span>
+                        </div>
 
-                            <div class="bg-light p-3 rounded mb-3">
-                                <span class="text-muted text-decoration-line-through me-2">
+                        <div class="p-3 rounded mb-3" style="background-color: var(--bg-page); border: 1px solid var(--border-hairline);">
+                            <div class="d-flex align-items-baseline gap-2 flex-wrap">
+                                <span class="h3 mb-0 font-mono text-primary fw-semibold">
+                                    {{ number_format($product->price, 0, ',', '.') }}₫
+                                </span>
+                                <span class="text-muted text-decoration-line-through font-mono small">
                                     {{ number_format($product->price * 1.1, 0, ',', '.') }}₫
                                 </span>
-                                <strong class="h4 text-danger fw-bold">
-                                    {{ number_format($product->price, 0, ',', '.') }}₫
-                                </strong>
                             </div>
+                        </div>
 
-                            <p class="mb-3">Tình trạng:
-                                <span class="{{ $product->stock > 0 ? 'text-success fw-semibold' : 'text-danger fw-semibold' }}">
-                                    {{ $product->stock > 0 ? 'Còn hàng' : 'Hết hàng' }}
-                                </span>
-                            </p>
+                        <p class="small mb-4">
+                            <span class="text-muted">Tình trạng:</span>
+                            <span class="{{ $product->stock > 0 ? 'text-success fw-semibold' : 'text-danger fw-semibold' }}">
+                                {{ $product->stock > 0 ? 'Còn hàng' : 'Hết hàng' }}
+                            </span>
+                            @if ($product->stock > 0)
+                                <span class="text-muted tabular-nums">({{ $product->stock }} sản phẩm)</span>
+                            @endif
+                        </p>
 
+                        <div class="mt-auto">
                             @if (Auth::check())
                                 @if (empty(Auth::user()->phoneNumber) || empty(Auth::user()->email) || empty(Auth::user()->address))
-                                    <a href="{{ route('general.users.edit', Auth::user()->id) }}" class="btn btn-warning btn-sm w-100 flex-grow-1">
-                                        <i class="fas fa-user-edit"></i> Cập nhật thêm thông tin để có thể mua hàng
+                                    <a href="{{ route('general.users.edit', Auth::user()->id) }}" class="btn btn-warning w-100">
+                                        <i class="bi bi-person-gear me-1"></i> Cập nhật thông tin để mua hàng
                                     </a>
                                 @else
-                                    @if($product->stock > 0)
-                                        <form id="product-cart-form" action="{{ route('buyer.carts.add') }}" method="POST" class="d-flex flex-column gap-2">
+                                    @if ($product->stock > 0)
+                                        <form id="product-cart-form" action="{{ route('buyer.carts.add') }}" method="POST" class="d-flex flex-column gap-3">
                                             @csrf
                                             <input type="hidden" name="product_id" value="{{ $product->id }}">
 
                                             <div class="d-flex align-items-center gap-2">
-                                                <label for="quantity" class="col-form-label me-2 mb-0">Số lượng:</label>
-                                                <input type="number" name="quantity" id="quantity" class="form-control form-control-sm" value="1" min="1" max="{{ $product->stock }}" style="width: 100px;" required>
-                                                <small class="text-muted ms-2">Tối đa: {{ $product->stock }}</small>
+                                                <label for="quantity" class="form-label mb-0">Số lượng</label>
+                                                <input type="number" name="quantity" id="quantity"
+                                                    class="form-control form-control-sm font-mono"
+                                                    value="1" min="1" max="{{ $product->stock }}"
+                                                    style="width: 96px;" required>
+                                                <span class="small text-muted tabular-nums">Tối đa {{ $product->stock }}</span>
                                             </div>
 
-                                            <button type="submit" class="btn btn-danger btn-lg w-100">
-                                                <i class="fas fa-cart-plus me-2"></i> Thêm vào giỏ hàng
-                                            </button>
-
-                                            <button type="submit" class="btn btn-success btn-lg w-100" formaction="{{ route('buyer.carts.store') }}" formmethod="POST">
-                                                <i class="fas fa-bolt me-2"></i> Mua ngay
-                                            </button>
+                                            <div class="d-grid gap-2">
+                                                <button type="submit" class="btn btn-primary py-2">
+                                                    <i class="bi bi-bag-plus me-2"></i> Thêm vào giỏ hàng
+                                                </button>
+                                                <button type="submit" class="btn btn-dark py-2"
+                                                    formaction="{{ route('buyer.carts.store') }}" formmethod="POST">
+                                                    <i class="bi bi-lightning me-2"></i> Mua ngay
+                                                </button>
+                                            </div>
                                         </form>
 
                                         <script>
@@ -155,321 +176,244 @@
                                                         alert('Số lượng không hợp lệ.');
                                                         return;
                                                     }
-                                                    // disable buttons to prevent double submit
                                                     form.querySelectorAll('button[type="submit"]').forEach(b => b.disabled = true);
                                                 });
                                             })();
                                         </script>
                                     @else
-                                        <button class="btn btn-secondary btn-sm w-100" disabled>Hết hàng</button>
+                                        <button class="btn btn-secondary w-100" disabled>Hết hàng</button>
                                     @endif
                                 @endif
                             @else
-                                <a href="{{ route('login') }}" class="btn btn-success btn-sm w-100">
-                                    <i class="fas fa-cart-plus"></i> Đăng nhập để mua
+                                <a href="{{ route('login') }}" class="btn btn-primary w-100 py-2">
+                                    <i class="bi bi-bag-plus me-2"></i> Đăng nhập để mua hàng
                                 </a>
                             @endif
                         </div>
                     </div>
-                    @if(session()->has('success'))
-                        <div class="col-12 mt-3">
-                            <div class="alert alert-info">
-                                {{ session('success') }}
+                </div>
+            </div>
+
+            @if (session()->has('success'))
+                <div class="alert alert-success mb-4">{{ session('success') }}</div>
+            @endif
+
+            {{-- Mô tả --}}
+            <div class="surface-card mb-4">
+                <div class="card-header">Mô tả sản phẩm</div>
+                <div class="card-body product-description text-secondary">
+                    {!! nl2br($product->description) !!}
+                </div>
+            </div>
+
+            {{-- Thông số kỹ thuật --}}
+            <div class="surface-card mb-4">
+                <div class="card-header">Thông số kỹ thuật</div>
+                <div class="card-body p-0">
+                    <table class="table mb-0">
+                        <tbody>
+                            @php
+                                $productData = $product->attributes ?? [];
+                                $hasData = false;
+                            @endphp
+
+                            @foreach ($specs as $spec)
+                                @php
+                                    $value = $productData[$spec->id] ?? $productData[(string) $spec->id] ?? $productData[$spec->name] ?? null;
+                                @endphp
+
+                                @if (!empty($value))
+                                    @php $hasData = true; @endphp
+                                    <tr>
+                                        <th class="text-secondary fw-medium" style="width: 34%; background-color: var(--bg-page);">
+                                            {{ $spec->name }}
+                                        </th>
+                                        <td>
+                                            {{ $value }}
+                                            @if (!empty($spec->unit))
+                                                <span class="text-muted small">({{ $spec->unit }})</span>
+                                            @endif
+                                        </td>
+                                    </tr>
+                                @endif
+                            @endforeach
+
+                            @if (!$hasData)
+                                <tr>
+                                    <td colspan="2" class="text-center text-muted py-4">
+                                        Chưa cập nhật thông số kỹ thuật.
+                                    </td>
+                                </tr>
+                            @endif
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            {{-- Đánh giá --}}
+            <div class="surface-card" id="reviews">
+                <div class="card-header">Đánh giá sản phẩm</div>
+                <div class="card-body">
+                    @if ($product->reviews_count > 0)
+                        <div class="d-flex flex-wrap align-items-center gap-4 pb-4 mb-4 border-bottom">
+                            <div>
+                                <div class="h2 mb-1 font-mono fw-semibold">
+                                    {{ number_format($product->reviews_avg_rating, 1) }}<span class="fs-5 text-muted">/5</span>
+                                </div>
+                                <div class="text-warning small">
+                                    @php $avg_rating = $product->reviews_avg_rating; @endphp
+                                    @foreach (range(1, 5) as $star)
+                                        <i class="bi {{ $avg_rating >= $star ? 'bi-star-fill' : ($avg_rating >= $star - 0.5 ? 'bi-star-half' : 'bi-star') }}"></i>
+                                    @endforeach
+                                </div>
+                            </div>
+                            <div class="text-muted small tabular-nums">
+                                Dựa trên {{ $product->reviews_count }} lượt đánh giá từ người mua.
                             </div>
                         </div>
                     @endif
 
-                    {{-- PHẦN MÔ TẢ (Giữ nguyên) --}}
-                    <div class="col-12 mt-4">
-                        <div class="card shadow-sm border-0" style="border-radius: 16px;">
-                            <div class="card-header bg-white py-3" style="border-radius: 16px 16px 0 0;">
-                                <h5 class="mb-0">Mô tả sản phẩm</h5>
-                            </div>
-                            <div class="card-body product-description">
-                                {!! nl2br($product->description) !!}
-                            </div>
-                        </div>
-                    </div>
+                    <div class="review-list">
+                        @forelse ($reviews as $review)
+                            <div class="d-flex gap-3 {{ $review->is_hidden ? 'opacity-75 bg-light p-3 rounded border border-warning' : '' }}">
+                                <img src="{{ $review->buyer && $review->buyer->img ? asset('storage/' . $review->buyer->img) : asset('storage/profile_images/default.jpg') }}"
+                                    alt="{{ $review->buyer->name ?? 'Người dùng' }}"
+                                    class="rounded-circle flex-shrink-0"
+                                    style="width: 44px; height: 44px; object-fit: cover;">
 
-                    {{-- PHẦN THÔNG SỐ (Giữ nguyên) --}}
-                    <div class="col-12 mt-4">
-                        <div class="card shadow-sm border-0" style="border-radius: 16px;">
-                            <div class="card-header bg-white py-3" style="border-radius: 16px 16px 0 0;">
-                                <h5 class="mb-0">Thông số kỹ thuật</h5>
-                            </div>
-                            <div class="card-body">
-                                <table class="table table-striped table-bordered">
-                                    <tbody>
-                                    @php
-                                        $productData = $product->attributes ?? [];
-                                        $hasData = false;
-                                    @endphp
-
-                                    @foreach($specs as $spec)
-                                        @php
-                                            $value = $productData[$spec->id] ?? null;
-                                            if (is_null($value)) {
-                                            $value = $productData[(string)$spec->id] ?? null;
-                                            }
-                                            if (is_null($value)) {
-                                            $value = $productData[$spec->name] ?? null;
-                                            }
-                                        @endphp
-
-                                        @if(!empty($value))
-                                            @php $hasData = true; @endphp
-                                            <tr>
-                                                <th style="width: 30%;">
-                                                    {{ $spec->name }}
-                                                </th>
-                                                <td>
-                                                    {{ $value }}
-                                                    @if(!empty($spec->unit))
-                                                        <small class="text-muted">({{ $spec->unit }})</small>
-                                                    @endif
-                                                </td>
-                                            </tr>
-                                        @endif
-                                    @endforeach
-
-                                    @if(!$hasData)
-                                        <tr>
-                                            <td colspan="2" class="text-center text-muted">
-                                                Chưa cập nhật thông số kỹ thuật.
-                                            </td>
-                                        </tr>
-                                    @endif
-                                    </tbody>
-                                </table>
-                            </div>
-                        </div>
-                    </div>
-
-                    {{-- ============================================= --}}
-                    {{-- PHẦN ĐÁNH GIÁ SẢN PHẨM (CÓ LOGIC ẨN/HIỆN) --}}
-                    {{-- ============================================= --}}
-                    <div class="col-12 mt-4" id="reviews">
-                        <div class="card shadow-sm border-0" style="border-radius: 16px;">
-                            <div class="card-header bg-white py-3" style="border-radius: 16px 16px 0 0;">
-                                <h5 class="mb-0">Đánh giá sản phẩm</h5>
-                            </div>
-                            <div class="card-body">
-                                @if ($product->reviews_count > 0)
-                                    <div class="row align-items-center mb-4">
-                                        <div class="col-md-3 text-center border-end">
-                                            <h1 class="display-5 text-danger fw-bold mb-0">
-                                                {{ number_format($product->reviews_avg_rating, 1) }}<span class="h4 text-muted">/5</span>
-                                            </h1>
-                                            <div class="text-warning mb-2">
-                                                @php $avg_rating = $product->reviews_avg_rating; @endphp
-                                                @foreach(range(1, 5) as $star)
-                                                    <i class="{{ $avg_rating >= $star ? 'fas fa-star' : ($avg_rating >= $star - 0.5 ? 'fas fa-star-half-alt' : 'far fa-star') }}"></i>
+                                <div class="flex-grow-1 min-w-0">
+                                    <div class="d-flex justify-content-between align-items-start gap-2">
+                                        <div>
+                                            <div class="fw-semibold">
+                                                {{ $review->buyer->name ?? 'Người dùng' }}
+                                                @if ($review->is_hidden)
+                                                    <span class="badge bg-warning text-dark ms-1">Đang ẩn</span>
+                                                @endif
+                                            </div>
+                                            <div class="text-warning small mb-1">
+                                                @foreach (range(1, 5) as $star)
+                                                    <i class="bi {{ $review->rating >= $star ? 'bi-star-fill' : 'bi-star' }}"></i>
                                                 @endforeach
                                             </div>
-                                            <span class="text-muted">({{ $product->reviews_count }} đánh giá)</span>
                                         </div>
-                                        <div class="col-md-9">
-                                            <p class="text-muted">Hiển thị các đánh giá mới nhất của sản phẩm.</p>
-                                        </div>
-                                    </div>
-                                    <hr>
-                                @endif
 
-                                <div class="review-list">
-                                    @forelse ($reviews as $review)
-                                        {{-- 1. LOGIC GIAO DIỆN: Thêm class làm mờ nếu đang ẩn --}}
-                                        <div class="d-flex mb-4 {{ $review->is_hidden ? 'opacity-75 bg-light p-3 rounded border border-warning' : '' }}">
-                                            <div class="flex-shrink-0 me-3">
-                                                @if ($review->buyer && $review->buyer->img)
-                                                    <img src="{{ asset('storage/' . $review->buyer->img) }}" alt="{{ $review->buyer->name }}" class="rounded-circle" style="width: 50px; height: 50px; object-fit: cover;">
-                                                @else
-                                                    <img src="{{ asset('storage/profile_images/default.jpg') }}" alt="{{ $review->buyer->name ?? 'User' }}" class="rounded-circle" style="width: 50px; height: 50px; object-fit: cover;">
-                                                @endif
-                                            </div>
-
-                                            <div class="flex-grow-1">
-                                                {{-- Header đánh giá: Tên + Badge Ẩn + Nút Thao tác --}}
-                                                <div class="d-flex justify-content-between align-items-start">
-                                                    <div>
-                                                        <h6 class="mt-0 mb-1 fw-bold">
-                                                            {{ $review->buyer->name ?? 'Người dùng' }}
-
-                                                            {{-- 2. LOGIC GIAO DIỆN: Badge thông báo nếu đang ẩn --}}
-                                                            @if($review->is_hidden)
-                                                                <span class="badge bg-warning text-dark ms-2" style="font-size: 0.75rem;">
-                                                                    <i class="fas fa-eye-slash me-1"></i> Đang ẩn
-                                                                </span>
-                                                            @endif
-                                                        </h6>
-
-                                                        <div class="text-warning mb-1">
-                                                            @foreach(range(1, 5) as $star)
-                                                                <i class="fas fa-star" style="color: {{ $review->rating >= $star ? '#ffc107' : '#e0e0e0' }};"></i>
-                                                            @endforeach
-                                                        </div>
-                                                    </div>
-
-                                                    {{-- 3. LOGIC THAO TÁC: Nút Ẩn/Hiện (Chỉ hiện cho chính chủ) --}}
-                                                    @if(auth()->check() && auth()->id() === $review->buyer_id)
-                                                        <form action="{{ route('reviews.toggleHidden', $review->id) }}" method="POST" class="d-inline">
-                                                            @csrf
-                                                            <button type="submit" class="btn btn-sm {{ $review->is_hidden ? 'btn-outline-success' : 'btn-outline-secondary' }}"
-                                                                    title="{{ $review->is_hidden ? 'Hiện đánh giá này cho mọi người' : 'Ẩn đánh giá này đi' }}">
-                                                                @if($review->is_hidden)
-                                                                    <i class="fas fa-eye"></i> Hiện lại
-                                                                @else
-                                                                    <i class="fas fa-eye-slash"></i> Ẩn
-                                                                @endif
-                                                            </button>
-                                                        </form>
-                                                    @endif
-                                                </div>
-
-                                                <p class="mb-1" style="white-space: pre-wrap;">{{ $review->comment }}</p>
-                                                <small class="text-muted">{{ $review->created_at->format('d/m/Y \l\ú\c H:i') }}</small>
-
-                                                @if ($review->reply)
-                                                    <div class="d-flex mt-3 ms-4">
-                                                        <div class="flex-shrink-0 me-3">
-                                                            @if ($seller->img)
-                                                                <img src="{{ asset('storage/' . $seller->img) }}" alt="{{ $seller->shop_name }}" class="rounded-circle" style="width: 40px; height: 40px; object-fit: cover;">
-                                                            @else
-                                                                <img src="{{ asset('storage/profile_images/default.jpg') }}" alt="{{ $seller->shop_name }}" class="rounded-circle" style="width: 40px; height: 40px; object-fit: cover;">
-                                                            @endif
-                                                        </div>
-                                                        <div class="flex-grow-1 bg-light rounded p-3">
-                                                            <h6 class="mt-0 mb-1 fw-bold">{{ $seller->shop_name }}
-                                                                <span class="badge bg-secondary fw-normal ms-1">Người bán</span>
-                                                            </h6>
-                                                            <p class="mb-0" style="white-space: pre-wrap;">{{ $review->reply }}</p>
-                                                        </div>
-                                                    </div>
-                                                @endif
-
-                                                @if ($review->buyer_additional_feedback)
-                                                    <div class="d-flex mt-3 ms-4">
-                                                        <div class="flex-shrink-0 me-3">
-                                                            @if ($review->buyer && $review->buyer->img)
-                                                                <img src="{{ asset('storage/' . $review->buyer->img) }}" alt="{{ $review->buyer->name }}" class="rounded-circle" style="width: 40px; height: 40px; object-fit: cover;">
-                                                            @else
-                                                                <img src="{{ asset('storage/profile_images/default.jpg') }}" alt="{{ $review->buyer->name ?? 'User' }}" class="rounded-circle" style="width: 40px; height: 40px; object-fit: cover;">
-                                                            @endif
-                                                        </div>
-                                                        <div class="flex-grow-1 bg-white border rounded p-3">
-                                                            <h6 class="mt-0 mb-1 fw-bold">{{ $review->buyer->name ?? 'Người dùng' }}
-                                                                <span class="badge bg-info text-dark fw-normal ms-1">Phản hồi bổ sung</span>
-                                                            </h6>
-                                                            <p class="mb-0" style="white-space: pre-wrap;">{{ $review->buyer_additional_feedback }}</p>
-                                                        </div>
-                                                    </div>
-                                                @endif
-                                            </div>
-                                        </div>
-                                        @if (!$loop->last)
-                                            <hr class="my-3">
+                                        @if (auth()->check() && auth()->id() === $review->buyer_id)
+                                            <form action="{{ route('reviews.toggleHidden', $review->id) }}" method="POST" class="d-inline">
+                                                @csrf
+                                                <button type="submit" class="btn btn-sm btn-outline-secondary">
+                                                    <i class="bi {{ $review->is_hidden ? 'bi-eye' : 'bi-eye-slash' }} me-1"></i>
+                                                    {{ $review->is_hidden ? 'Hiện lại' : 'Ẩn' }}
+                                                </button>
+                                            </form>
                                         @endif
-                                    @empty
-                                        <div class="text-center py-4">
-                                            <i class="fas fa-comment-dots fa-2x text-muted mb-2"></i>
-                                            <p class="text-muted mb-0">Chưa có đánh giá nào cho sản phẩm này.</p>
-                                        </div>
-                                    @endforelse
-                                </div>
-
-                                <div class="mt-4 d-flex justify-content-center">
-                                    {{ $reviews->links('pagination::bootstrap-5') }}
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    {{-- ============================================= --}}
-                    {{-- KẾT THÚC PHẦN ĐÁNH GIÁ SẢN PHẨM --}}
-                    {{-- ============================================= --}}
-
-                </div> {{-- Hết <div class="col-lg-8"> --}}
-
-                {{-- ============================================= --}}
-                {{-- CỘT BÊN PHẢI (SELLER & SẢN PHẨM LIÊN QUAN) --}}
-                {{-- ============================================= --}}
-                <div class="col-lg-4">
-
-                    {{-- 1. THÔNG TIN NGƯỜI BÁN (GIAO DIỆN HIỆN ĐẠI) --}}
-                    <div class="modern-shop-card mb-4" style="text-align: left; height: auto;">
-                        <div class="shop-card-banner" style="height: 60px; background: linear-gradient(120deg, #84fab0 0%, #8fd3f4 100%);"></div>
-
-                        <div class="px-3 pb-3">
-                            <div class="d-flex align-items-center" style="margin-top: -30px;">
-                                <div class="shop-avatar-wrapper me-3">
-                                    @if ($seller->img)
-                                        <img src="{{ asset('storage/' . $seller->img) }}" alt="{{ $seller->shop_name }}" class="shop-avatar-img" style="width: 70px; height: 70px; border: 3px solid #fff;">
-                                    @else
-                                        <img src="{{ asset('storage/profile_images/default.jpg') }}" alt="{{ $seller->shop_name }}" class="shop-avatar-img" style="width: 70px; height: 70px; border: 3px solid #fff;">
-                                    @endif
-                                    <div class="verified-badge" style="width: 18px; height: 18px; font-size: 10px; bottom: 2px; right: 2px;">
-                                        <i class="fas fa-check-circle"></i>
                                     </div>
-                                </div>
 
-                                <div class="mt-4 pt-1">
-                                    <h6 class="shop-name mb-1 text-truncate" style="font-size: 1.1rem;">{{ $seller->shop_name }}</h6>
-                                    <a href="/shop/{{ $seller->id }}" class="btn btn-outline-primary btn-sm btn-shop-view" style="font-size: 0.8rem; padding: 4px 12px;">
-                                        Xem Shop
-                                    </a>
-                                </div>
-                            </div>
+                                    <p class="mb-1" style="white-space: pre-wrap;">{{ $review->comment }}</p>
+                                    <small class="text-muted tabular-nums">{{ $review->created_at->format('d/m/Y H:i') }}</small>
 
-                            <hr class="my-3 text-muted opacity-25">
-
-                            <div class="small text-muted">
-                                <p class="mb-1"><i class="fas fa-map-marker-alt me-2 text-danger"></i> {{ $seller->address ?? 'Chưa cập nhật địa chỉ' }}</p>
-                                <p class="mb-0"><i class="fas fa-calendar-alt me-2 text-primary"></i> Tham gia: {{ $seller->created_at->format('d/m/Y') }}</p>
-                            </div>
-                        </div>
-                    </div>
-
-                    {{-- 2. SẢN PHẨM LIÊN QUAN --}}
-                    <div class="card shadow-sm border-0 sticky-top" style="top: 20px; border-radius: 16px; overflow: hidden;">
-                        <div class="card-header bg-white py-3 border-bottom-0">
-                            <h5 class="mb-0 fw-bold">Sản phẩm liên quan</h5>
-                        </div>
-                        <div class="card-body p-0">
-                            <div class="list-group list-group-flush">
-                                @forelse ($relatedProducts as $related)
-                                    <a href="{{ route('products.detail', ['id' => $related->id]) }}" class="list-group-item list-group-item-action p-3 border-bottom-0 border-top">
-                                        <div class="d-flex align-items-center">
-                                            <div class="flex-shrink-0 me-3 position-relative">
-                                                <img src="{{ $related->images->isNotEmpty() ? asset('storage/' . $related->images->first()->image_path) : asset('storage/product_images/default.jpg') }}" alt="{{ $related->name }}" class="rounded" style="width: 60px; height: 60px; object-fit: cover;">
-                                                @if($related->stock == 0)
-                                                    <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-secondary" style="font-size: 0.6rem;">Hết</span>
-                                                @endif
-                                            </div>
-
-                                            <div class="flex-grow-1 overflow-hidden">
-                                                <h6 class="mb-1 text-truncate text-dark fw-semibold" style="font-size: 0.95rem;">{{ $related->name }}</h6>
-                                                <div class="d-flex justify-content-between align-items-center">
-                                                    <span class="text-danger fw-bold">{{ number_format($related->price, 0, ',', '.') }}₫</span>
-                                                    <small class="text-muted" style="font-size: 0.75rem;">
-                                                        <i class="fas fa-eye me-1"></i> Xem ngay
-                                                    </small>
+                                    @if ($review->reply)
+                                        <div class="d-flex gap-2 mt-3 p-3 rounded" style="background-color: var(--bg-page);">
+                                            <img src="{{ $seller->img ? asset('storage/' . $seller->img) : asset('storage/profile_images/default.jpg') }}"
+                                                alt="{{ $seller->shop_name }}" class="rounded-circle flex-shrink-0"
+                                                style="width: 34px; height: 34px; object-fit: cover;">
+                                            <div>
+                                                <div class="fw-semibold small mb-1">
+                                                    {{ $seller->shop_name }}
+                                                    <span class="badge bg-light text-secondary border ms-1">Người bán</span>
                                                 </div>
+                                                <p class="mb-0 small" style="white-space: pre-wrap;">{{ $review->reply }}</p>
                                             </div>
                                         </div>
-                                    </a>
-                                @empty
-                                    <div class="p-4 text-center text-muted">
-                                        <i class="fas fa-box-open mb-2"></i><br>
-                                        Không tìm thấy sản phẩm liên quan.
-                                    </div>
-                                @endforelse
+                                    @endif
+
+                                    @if ($review->buyer_additional_feedback)
+                                        <div class="d-flex gap-2 mt-2 p-3 rounded border">
+                                            <img src="{{ $review->buyer && $review->buyer->img ? asset('storage/' . $review->buyer->img) : asset('storage/profile_images/default.jpg') }}"
+                                                alt="{{ $review->buyer->name ?? 'Người dùng' }}" class="rounded-circle flex-shrink-0"
+                                                style="width: 34px; height: 34px; object-fit: cover;">
+                                            <div>
+                                                <div class="fw-semibold small mb-1">
+                                                    {{ $review->buyer->name ?? 'Người dùng' }}
+                                                    <span class="badge bg-light text-dark border ms-1">Phản hồi bổ sung</span>
+                                                </div>
+                                                <p class="mb-0 small" style="white-space: pre-wrap;">{{ $review->buyer_additional_feedback }}</p>
+                                            </div>
+                                        </div>
+                                    @endif
+                                </div>
                             </div>
-                        </div>
+                            @if (!$loop->last)
+                                <hr class="my-4">
+                            @endif
+                        @empty
+                            <div class="text-center py-4 text-muted">
+                                <i class="bi bi-chat-square-text fs-3 d-block mb-2"></i>
+                                <p class="mb-0">Chưa có đánh giá nào cho sản phẩm này.</p>
+                            </div>
+                        @endforelse
                     </div>
 
+                    <div class="mt-4 d-flex justify-content-center">
+                        {{ $reviews->links('pagination::bootstrap-5') }}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <aside class="col-lg-4">
+            {{-- Thông tin gian hàng --}}
+            <div class="surface-card p-4 mb-4">
+                <div class="d-flex align-items-center gap-3 mb-3">
+                    <div class="shop-avatar-wrapper">
+                        <img src="{{ $seller->img ? asset('storage/' . $seller->img) : asset('storage/profile_images/default.jpg') }}"
+                            alt="{{ $seller->shop_name }}" class="shop-avatar-img">
+                        <span class="verified-badge" title="Đã xác minh"><i class="bi bi-patch-check-fill"></i></span>
+                    </div>
+                    <div class="min-w-0 flex-grow-1">
+                        <h2 class="h6 mb-1 text-truncate">{{ $seller->shop_name }}</h2>
+                        <a href="/shop/{{ $seller->id }}" class="btn btn-outline-primary btn-sm">
+                            Xem gian hàng
+                        </a>
+                    </div>
                 </div>
 
-            </div> {{-- Hết <div class="row g-5"> --}}
+                <div class="pt-3 border-top small text-muted d-flex flex-column gap-2">
+                    <div><i class="bi bi-geo-alt me-2"></i>{{ $seller->address ?? 'Chưa cập nhật địa chỉ' }}</div>
+                    <div class="tabular-nums"><i class="bi bi-calendar3 me-2"></i>Tham gia: {{ $seller->created_at->format('d/m/Y') }}</div>
+                </div>
+            </div>
 
-        </div> {{-- Hết <div class="card-body"> --}}
-    </div> {{-- Hết <div class="card"> --}}
-</div> {{-- Hết <div class="container"> --}}
+            {{-- Sản phẩm liên quan --}}
+            <div class="surface-card sticky-top overflow-hidden" style="top: 88px;">
+                <div class="card-header">Sản phẩm liên quan</div>
+                <div class="list-group list-group-flush">
+                    @forelse ($relatedProducts as $related)
+                        <a href="{{ route('products.detail', ['id' => $related->id]) }}" class="list-group-item list-group-item-action p-3">
+                            <div class="d-flex align-items-center gap-3">
+                                <img src="{{ $related->images->isNotEmpty() ? asset('storage/' . $related->images->first()->image_path) : asset('storage/product_images/default.jpg') }}"
+                                    alt="{{ $related->name }}" class="rounded border flex-shrink-0"
+                                    style="width: 56px; height: 56px; object-fit: cover;">
+                                <div class="min-w-0 flex-grow-1">
+                                    <div class="fw-medium text-truncate text-dark small mb-1">{{ $related->name }}</div>
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <span class="font-mono fw-semibold text-primary small">
+                                            {{ number_format($related->price, 0, ',', '.') }}₫
+                                        </span>
+                                        @if ($related->stock == 0)
+                                            <span class="badge bg-light text-muted border">Hết hàng</span>
+                                        @endif
+                                    </div>
+                                </div>
+                            </div>
+                        </a>
+                    @empty
+                        <div class="p-4 text-center text-muted small">
+                            Không có sản phẩm liên quan.
+                        </div>
+                    @endforelse
+                </div>
+            </div>
+        </aside>
+    </div>
+</div>
 @endsection

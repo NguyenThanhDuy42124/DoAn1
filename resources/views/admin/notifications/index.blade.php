@@ -1,123 +1,146 @@
 @extends('layouts.AdminDashBoard')
+
+@section('title', 'Quản lý thông báo — DDK Mobile Market')
+
 @section('content')
-<div class="row justify-content-center">
-    <div class="col-12">
-        <div class="dashboard-card">
-            <div class="card-header d-flex justify-content-between align-items-center">
-                <span>Quản lý Thông báo</span>
-                <div>
-                    <button class="btn btn-sm btn-secondary" data-toggle="collapse" data-target="#searchPanel">
-                        <i class="fas fa-search"></i> Tìm kiếm
-                    </button>
-                    <a class="btn btn-sm btn-primary" href="{{ route('admin.notifications.create') }}">
-                        <i class="fas fa-plus"></i> Thêm mới
-                    </a>
-                </div>
+    <div class="container-fluid px-0">
+        <div class="dashboard-page-header">
+            <div>
+                <h1 class="dashboard-page-title">Quản lý thông báo</h1>
+                <p class="dashboard-page-subtitle">Tìm kiếm, gửi mới và kiểm soát trạng thái thông báo tới người dùng.</p>
             </div>
-
-            <!-- Collapse form tìm kiếm -->
-            <div class="collapse mt-2" id="searchPanel">
-                <form method="GET" action="{{ route('admin.notifications.index') }}" class="form-inline mb-3 p-3 bg-light rounded">
-                    <div class="form-group mr-2">
-                        <label for="filter-type" class="mr-2">Loại thông báo</label>
-                        <select id="filter-type" name="type" class="form-control form-control-sm mr-2">
-                            <option value="">Tất cả</option>
-                            <option value="system" {{ request('type') == 'system' ? 'selected' : '' }}>Hệ thống</option>
-                            <option value="user" {{ request('type') == 'user' ? 'selected' : '' }}>Người dùng</option>
-                            <option value="alert" {{ request('type') == 'alert' ? 'selected' : '' }}>Cảnh báo</option>
-                            <option value="info" {{ request('type') == 'info' ? 'selected' : '' }}>Thông tin</option>
-                        </select>
-                    </div>
-                    <div class="form-group mr-2">
-                        <label for="filter-status" class="mr-2">Trạng thái</label>
-                        <select id="filter-status" name="status" class="form-control form-control-sm mr-2">
-                            <option value="">Tất cả</option>
-                            <option value="read" {{ request('status') == '1' ? 'selected' : '' }}>Đã đọc</option>
-                            <option value="unread" {{ request('status') == '0' ? 'selected' : '' }}>Chưa đọc</option>
-                        </select>
-                    </div>
-                    <div class="form-group mr-2">
-                        <input type="text" name="keyword" value="{{ request('keyword') }}" class="form-control form-control-sm" placeholder="Nhập từ khóa tìm kiếm" style="height: 38px;">
-                    </div>
-                    <button type="submit" class="btn btn-sm btn-success">
-                        <i class="fas fa-filter"></i> Lọc
-                    </button>
-                </form>
+            <div class="d-flex flex-wrap gap-2">
+                <button class="btn btn-outline-secondary btn-sm" type="button" data-bs-toggle="collapse"
+                    data-bs-target="#searchPanel"
+                    aria-expanded="{{ request('keyword') || request('type') || request('status') ? 'true' : 'false' }}"
+                    aria-controls="searchPanel">
+                    <i class="bi bi-funnel me-1"></i> Bộ lọc
+                </button>
+                <a class="btn btn-primary btn-sm" href="{{ route('admin.notifications.create') }}">
+                    <i class="bi bi-plus-lg me-1"></i> Tạo thông báo mới
+                </a>
             </div>
+        </div>
 
-            <!-- bảng thông báo -->
-            <div class="card-body">
-                @if (session('success'))
-                <div class="alert alert-success alert-dismissible fade show" role="alert">
-                    {{ session('success') }}
-                    <button type="button" class="close" data-dismiss="alert" aria-label="Close">
-                        <span aria-hidden="true">&times;</span>
-                    </button>
-                </div>
-                @endif
+        @if (session('success'))
+            <div class="alert alert-success alert-dismissible fade show mb-3" role="alert">
+                {{ session('success') }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Đóng"></button>
+            </div>
+        @endif
 
-                <div class="table-responsive">
-                    <table class="table table-hover">
-                        <thead>
-                            <tr>
-                                <th width="5%">ID</th>
-                                <th width="10%">User ID</th>
-                                <th width="15%">Loại</th>
-                                <th width="30%">Nội dung</th>
-                                <th width="10%">Trạng thái</th>
-                                <th width="15%">Ngày tạo</th>
-                                <th width="15%" class="text-center">Hành động</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            @foreach($notifications as $notification)
-                            <tr class="{{ $notification->read ? 'notification-read' : 'notification-unread' }}">
-                                <td>{{ $notification->id }}</td>
-                                <td>{{ $notification->user_id }}</td>
-                                <td><span class="badge-type">{{ $notification->type }}</span></td>
-                                <td>{{ Str::limit($notification->message, 50) }}</td>
-                                <td>
-                                    @if($notification-> is_read)
-                                    <span class="badge badge-success">Đã đọc</span>
-                                    @else
-                                    <span class="badge badge-warning">Chưa đọc</span>
-                                    @endif
-                                </td>
-                                <td>{{ $notification->created_at->format('d/m/Y H:i') }}</td>
-                                <td class="text-center">
-                                    <!--  <a href="{{ route('admin.notifications.edit', $notification->id) }}" class="btn btn-sm btn-warning">
-        <i class="fas fa-edit"></i> -->
-                                    </a>
-                                    <form action="{{ route('admin.notifications.destroy', $notification->id) }}" method="POST" class="d-inline">
-                                        @csrf
-                                        @method('DELETE')
-                                        <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('Bạn có chắc chắn muốn xóa?')">
-                                            <i class="fas fa-trash"></i>
-                                        </button>
-                                    </form>
-                                    @if(!$notification->is_read)
-                                    <form action="{{ route('admin.notifications.markAsRead', $notification->id) }}" method="POST" class="d-inline">
-                                        @csrf
-                                        <button type="submit" class="btn btn-sm btn-success">
-                                            <i class="fas fa-check"></i>
-                                        </button>
-                                    </form>
-                                    @else
-                                    <form action="{{ route('admin.notifications.markAsUnread', $notification->id) }}" method="POST" class="d-inline">
-                                        @csrf
-                                        <button type="submit" class="btn btn-sm btn-secondary">
-                                            <i class="fas fa-undo"></i>
-                                        </button>
-                                    </form>
-                                    @endif
-                                </td>
-                            </tr>
-                            @endforeach
-                        </tbody>
-                    </table>
+        <div class="collapse {{ request('keyword') || request('type') || request('status') ? 'show' : '' }} mb-3" id="searchPanel">
+            <div class="dashboard-card">
+                <div class="dashboard-card-body py-3">
+                    <form method="GET" action="{{ route('admin.notifications.index') }}" class="row g-2 align-items-end">
+                        <div class="col-12 col-md-3">
+                            <label for="filter-type" class="form-label small text-muted">Loại thông báo</label>
+                            <select id="filter-type" name="type" class="form-select">
+                                <option value="">Tất cả</option>
+                                <option value="system" {{ request('type') == 'system' ? 'selected' : '' }}>Hệ thống</option>
+                                <option value="user" {{ request('type') == 'user' ? 'selected' : '' }}>Người dùng</option>
+                                <option value="alert" {{ request('type') == 'alert' ? 'selected' : '' }}>Cảnh báo</option>
+                                <option value="info" {{ request('type') == 'info' ? 'selected' : '' }}>Thông tin</option>
+                            </select>
+                        </div>
+
+                        <div class="col-12 col-md-3">
+                            <label for="filter-status" class="form-label small text-muted">Trạng thái đọc</label>
+                            <select id="filter-status" name="status" class="form-select">
+                                <option value="">Tất cả</option>
+                                <option value="read" {{ request('status') == 'read' || request('status') == '1' ? 'selected' : '' }}>Đã đọc</option>
+                                <option value="unread" {{ request('status') == 'unread' || request('status') == '0' ? 'selected' : '' }}>Chưa đọc</option>
+                            </select>
+                        </div>
+
+                        <div class="col-12 col-md-4">
+                            <label for="filter-keyword" class="form-label small text-muted">Từ khóa</label>
+                            <input type="text" id="filter-keyword" name="keyword" value="{{ request('keyword') }}"
+                                class="form-control" placeholder="Tìm nội dung hoặc mã người dùng...">
+                        </div>
+
+                        <div class="col-12 col-md-2 d-flex gap-2">
+                            <button type="submit" class="btn btn-primary w-100">Lọc</button>
+                        </div>
+                    </form>
                 </div>
             </div>
         </div>
+
+        <div class="dashboard-card">
+            <div class="table-responsive">
+                <table class="table console-table align-middle">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Người nhận</th>
+                            <th>Loại</th>
+                            <th>Nội dung</th>
+                            <th>Trạng thái</th>
+                            <th>Thời gian tạo</th>
+                            <th class="text-end">Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @forelse ($notifications as $notification)
+                            <tr class="{{ $notification->is_read ? '' : 'fw-medium' }}">
+                                <td class="font-mono text-muted">#{{ $notification->id }}</td>
+                                <td class="font-mono">{{ $notification->user_id }}</td>
+                                <td>
+                                    <span class="status-pill status-pill-neutral">{{ $notification->type }}</span>
+                                </td>
+                                <td>{{ Str::limit($notification->message, 70) }}</td>
+                                <td>
+                                    @if ($notification->is_read)
+                                        <span class="status-pill status-pill-neutral">Đã đọc</span>
+                                    @else
+                                        <span class="status-pill status-pill-info">Chưa đọc</span>
+                                    @endif
+                                </td>
+                                <td class="text-muted small font-mono">{{ $notification->created_at->format('d/m/Y H:i') }}</td>
+                                <td class="text-end">
+                                    <div class="d-inline-flex gap-1">
+                                        @if (!$notification->is_read)
+                                            <form action="{{ route('admin.notifications.markAsRead', $notification->id) }}" method="POST" class="d-inline">
+                                                @csrf
+                                                <button type="submit" class="btn btn-outline-secondary btn-sm" title="Đánh dấu đã đọc">
+                                                    <i class="bi bi-check2"></i>
+                                                </button>
+                                            </form>
+                                        @else
+                                            <form action="{{ route('admin.notifications.markAsUnread', $notification->id) }}" method="POST" class="d-inline">
+                                                @csrf
+                                                <button type="submit" class="btn btn-outline-secondary btn-sm" title="Đánh dấu chưa đọc">
+                                                    <i class="bi bi-envelope"></i>
+                                                </button>
+                                            </form>
+                                        @endif
+
+                                        <form action="{{ route('admin.notifications.destroy', $notification->id) }}" method="POST"
+                                            class="d-inline" onsubmit="return confirm('Bạn có chắc chắn muốn xóa thông báo này?')">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit" class="btn btn-outline-danger btn-sm" title="Xóa thông báo">
+                                                <i class="bi bi-trash"></i>
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        @empty
+                            <tr>
+                                <td colspan="7" class="text-center py-5 text-muted">Không có thông báo nào.</td>
+                            </tr>
+                        @endforelse
+                    </tbody>
+                </table>
+            </div>
+
+            @if (method_exists($notifications, 'hasPages') && $notifications->hasPages())
+                <div class="px-4 py-3 border-top">
+                    {{ $notifications->links('pagination::bootstrap-5') }}
+                </div>
+            @endif
+        </div>
     </div>
-</div>
 @endsection

@@ -2,74 +2,53 @@
 
 @section('content')
 <div class="container account-container">
-
-    <div class="card account-header mb-4">
-        @if(Auth::user()->img == "")
-            <img src="{{ asset('storage/profile_images/default.jpg') }}" alt="none default Image" class="account-avatar">
+    <div class="account-header mb-4">
+        @if (Auth::user()->img == '')
+            <img src="{{ asset('storage/profile_images/default.jpg') }}" alt="{{ Auth::user()->name }}" class="account-avatar">
         @else
-            <img src="{{ asset('storage/' . Auth::user()->img) }}" alt="Profile Image" class="account-avatar">
+            <img src="{{ asset('storage/' . Auth::user()->img) }}" alt="{{ Auth::user()->name }}" class="account-avatar">
         @endif
-        
-        <div>
-            <h3>{{ Auth::user()->name }}</h3>
-            <p>Thành viên từ: {{ Auth::user()->created_at->format('d/m/Y') }}</p>
+
+        <div class="min-w-0">
+            <h1 class="h4 mb-1 text-truncate">{{ Auth::user()->name }}</h1>
+            <p class="tabular-nums mb-0">Thành viên từ {{ Auth::user()->created_at->format('d/m/Y') }}</p>
         </div>
     </div>
 
-    <div class="row">
-
-        <div class="col-lg-4">
-            <div class="card account-card account-sidebar">
-                <div class="nav flex-column nav-pills p-3" role="tablist" aria-orientation="vertical">
-
-                    <a class="nav-link {{ request()->routeIs('dashboard') ? 'active' : '' }}" 
-                       href="{{ route('dashboard') }}">
-                        <i class="fas fa-user-circle"></i> Thông tin cá nhân
+    <div class="row g-4">
+        <aside class="col-lg-3">
+            <div class="account-card account-sidebar p-2">
+                <nav class="nav flex-column nav-pills" aria-label="Menu tài khoản">
+                    <a class="nav-link {{ request()->routeIs('dashboard') ? 'active' : '' }}"
+                        href="{{ route('dashboard') }}">
+                        <i class="bi bi-person"></i>
+                        <span>Thông tin cá nhân</span>
                     </a>
 
-                    <a class="nav-link {{ request()->routeIs('buyer.orders.index') ? 'active' : '' }}" 
-                       href="{{ route('buyer.orders.index') }}">
-                        <i class="fas fa-shopping-bag"></i> Đơn hàng
+                    <a class="nav-link {{ request()->routeIs('buyer.orders.index') ? 'active' : '' }}"
+                        href="{{ route('buyer.orders.index') }}">
+                        <i class="bi bi-bag-check"></i>
+                        <span>Đơn hàng</span>
                     </a>
 
-                   
-                    <a class="nav-link {{ request()->routeIs('buyer.carts.index') ? 'active' : '' }}" 
-                       href="{{ route('buyer.carts.index') }}">
-                        <i class="fas fa-shopping-cart"></i> Giỏ hàng
-                    </a>
-                    <a class="nav-link {{ request()->routeIs('notifications.index') ? 'active' : '' }}" 
-                       href="{{ route('notifications.index') }}">
-                        <i class="fas fa-bell"></i> Thông báo
+                    <a class="nav-link {{ request()->routeIs('buyer.carts.index') ? 'active' : '' }}"
+                        href="{{ route('buyer.carts.index') }}">
+                        <i class="bi bi-cart"></i>
+                        <span>Giỏ hàng</span>
                     </a>
 
-                    <!--<a class="nav-link" href="#"> {{-- Ví dụ: href="{{ route('security.change_password') }}" --}}
-                        <i class="fas fa-shield-alt"></i> Bảo mật
-                    </a>-->
-                    
-                </div>
+                    <a class="nav-link {{ request()->routeIs('notifications.index') ? 'active' : '' }}"
+                        href="{{ route('notifications.index') }}">
+                        <i class="bi bi-bell"></i>
+                        <span>Thông báo</span>
+                    </a>
+                </nav>
             </div>
+        </aside>
+
+        <div class="col-lg-9">
+            @yield('account_content')
         </div>
-
-        <div class="col-lg-8">
-            <div class="card account-card account-content">
-                
-                @yield('account_content') {{-- Đây là nơi nạp nội dung của các trang con --}}
-
-            </div>
-        </div>
-
     </div>
 </div>
-
-{{-- Giữ lại nút Chat nếu có (lấy từ file dashboard cũ) --}}
-
-
 @endsection
-
-@push('styles')
-{{-- Nạp CSS riêng nếu bạn không muốn gộp chung vào layouts.css --}}
-{{-- <link rel="stylesheet" href="{{ asset('css/account_dashboard.css') }}"> --}}
-
-{{-- Thêm icon cho nút chat nếu layouts.app chưa có --}}
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
-@endpush

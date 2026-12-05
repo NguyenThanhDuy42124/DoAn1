@@ -1,10 +1,7 @@
-@extends('layouts.account') {{-- Hoặc layouts.app tùy bạn --}}
+@extends('layouts.account')
 
-@section('title', 'Lịch sử đơn hàng - TechStore')
+@section('title', 'Lịch sử đơn hàng')
 
-@section('account_content') {{-- Hoặc 'content' nếu dùng layouts.app --}}
-    
-    {{-- Component Livewire sẽ được nạp vào đây --}}
+@section('account_content')
     @livewire('buyer-order-history')
-
 @endsection

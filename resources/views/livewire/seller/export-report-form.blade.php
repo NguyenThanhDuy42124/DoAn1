@@ -1,95 +1,83 @@
-<div class="card shadow-sm mt-4">
-    <div class="card-header py-3">
-        <h6 class="m-0 font-weight-bold text-primary">Xuất Báo Cáo Doanh Thu</h6>
+<div class="dashboard-card">
+    <div class="dashboard-card-header">
+        <div>
+            <h2 class="dashboard-card-title">Xuất báo cáo doanh thu</h2>
+        </div>
+        <span class="small text-muted">Mặc định xuất 15 đơn mới nhất nếu bỏ trống ngày</span>
     </div>
-    <div class="card-body">
 
-        {{--
-          - wire:submit.prevent="exportExcel" sẽ gọi hàm exportExcel() trong component
-            khi form được submit và ngăn chặn việc tải lại trang.
-        --}}
-        <form wire:submit.prevent="exportExcel">
-            <div class="row align-items-end">
-                <div class="col-md-5">
-                    <label for="start_date_livewire">Từ ngày:</label>
-                    {{--
-                      - wire:model.lazy="start_date" sẽ binding giá trị này với thuộc tính $start_date
-                      - .lazy chỉ cập nhật khi người dùng 'blur' (rời khỏi) input,
-                        giúp giảm số lượng request lên server.
-                    --}}
+    <div class="dashboard-card-body">
+        <form wire:submit.prevent="exportExcel" class="mb-4">
+            <div class="row g-3 align-items-end">
+                <div class="col-12 col-md-5">
+                    <label for="start_date_livewire" class="form-label small text-muted">Từ ngày</label>
                     <input type="date" id="start_date_livewire"
-                           class="form-control @error('start_date') is-invalid @enderror"
-                           wire:model.lazy="start_date">
-
-                    {{-- Hiển thị lỗi validation cho 'start_date' --}}
-                    @error('start_date') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                        class="form-control @error('start_date') is-invalid @enderror"
+                        wire:model.lazy="start_date">
+                    @error('start_date')
+                        <div class="invalid-feedback">{{ $message }}</div>
+                    @enderror
                 </div>
 
-                <div class="col-md-5">
-                    <label for="end_date_livewire">Đến ngày:</label>
+                <div class="col-12 col-md-5">
+                    <label for="end_date_livewire" class="form-label small text-muted">Đến ngày</label>
                     <input type="date" id="end_date_livewire"
-                           class="form-control @error('end_date') is-invalid @enderror"
-                           wire:model.lazy="end_date">
-
-                    {{-- Hiển thị lỗi validation cho 'end_date' --}}
-                    @error('end_date') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                        class="form-control @error('end_date') is-invalid @enderror"
+                        wire:model.lazy="end_date">
+                    @error('end_date')
+                        <div class="invalid-feedback">{{ $message }}</div>
+                    @enderror
                 </div>
 
-                <div class="col-md-2">
-                    {{--
-                      - Nút 'submit' sẽ kích hoạt wire:submit của form.
-                      - wire:loading.attr="disabled" sẽ vô hiệu hóa nút khi đang xử lý (chờ server).
-                      - @if($errors->any()) disabled @endif sẽ vô hiệu hóa nút nếu có bất kỳ lỗi validation nào.
-                    --}}
+                <div class="col-12 col-md-2">
                     <button type="submit" class="btn btn-primary w-100"
-                            wire:loading.attr="disabled"
-                            @if($errors->any()) disabled @endif>
-
-                        {{-- Trạng thái bình thường --}}
+                        wire:loading.attr="disabled"
+                        @if ($errors->any()) disabled @endif>
                         <span wire:loading.remove wire:target="exportExcel">
-                            Xuất File
+                            <i class="bi bi-file-earmark-excel me-1"></i> Xuất file
                         </span>
-
-                        {{-- Trạng thái đang tải (hiển thị spinner) --}}
                         <span wire:loading wire:target="exportExcel">
-                            <span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
-                            Đang xử lý...
+                            <span class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span>
+                            Đang xuất...
                         </span>
                     </button>
                 </div>
             </div>
+
+            @error('date_range')
+                <div class="text-danger small mt-2 fw-medium">{{ $message }}</div>
+            @enderror
         </form>
 
-        {{-- Hiển thị lỗi tùy chỉnh (ví dụ: lỗi 15 ngày) --}}
-        @error('date_range')
-            <div class="text-danger small mt-2 fw-bold">{{ $message }}</div>
-        @enderror
-
-        <small class="text-muted mt-2 d-block">
-            (Để trống cả 2 ngày sẽ xuất 15 đơn hàng mới nhất)
-        </small>
-    </div>
-    <div>
-        {{-- Phần body của bảng này có thể được tải bằng Livewire --}}
-        <table class="table table-bordered table-hover" id="ordersTable" width="100%" cellspacing="0">
-            <thead>
-                <tr>
-                    <th>Mã đơn hàng</th>
-                    <th>Ngày đặt</th>
-                    <th>Tổng tiền</th>
-                    <th>Trạng thái</th>
-                </tr>
-            </thead>
-            <tbody>
-                @foreach($orders as $order)
+        <div class="table-responsive">
+            <table class="table console-table align-middle" id="ordersTable">
+                <thead>
                     <tr>
-                        <td>{{ $order->id }}</td>
-                        <td>{{ $order->created_at->format('d/m/Y H:i') }}</td>
-                        <td>{{ number_format($order->total_price, 0, ',', '.') }} VND</td>
-                        <td>{{ ucfirst($order->status) }}</td>
+                        <th>Mã đơn hàng</th>
+                        <th>Ngày đặt</th>
+                        <th class="text-end">Tổng tiền</th>
+                        <th>Trạng thái</th>
                     </tr>
-                @endforeach
-            </tbody>
-        </table>
+                </thead>
+                <tbody>
+                    @forelse ($orders as $order)
+                        <tr>
+                            <td class="font-mono text-muted">#{{ $order->id }}</td>
+                            <td class="font-mono small">{{ $order->created_at?->format('d/m/Y H:i') }}</td>
+                            <td class="text-end font-mono fw-semibold">
+                                {{ number_format($order->total_price, 0, ',', '.') }} đ
+                            </td>
+                            <td>
+                                <span class="status-pill status-pill-neutral">{{ ucfirst($order->status) }}</span>
+                            </td>
+                        </tr>
+                    @empty
+                        <tr>
+                            <td colspan="4" class="text-center py-4 text-muted">Không có đơn hàng nào để hiển thị.</td>
+                        </tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
     </div>
 </div>

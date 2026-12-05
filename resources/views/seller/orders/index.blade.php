@@ -1,10 +1,7 @@
+@extends('layouts.SellerDashBoard')
 
-    @livewireStyles
+@section('title', 'Quản lý đơn hàng — DDK Mobile Market')
 
-    @extends('layouts.SellerDashBoard')
-
-    @section('content')
-        @livewire('seller-order-manager')
-    @endsection
-
-    @livewireScripts
+@section('content')
+    @livewire('seller-order-manager')
+@endsection

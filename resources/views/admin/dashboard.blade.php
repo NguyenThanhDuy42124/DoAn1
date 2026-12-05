@@ -1,241 +1,175 @@
 @extends('layouts.AdminDashBoard')
+
+@section('title', 'Tổng quan quản trị — DDK Mobile Market')
+
 @section('content')
-    <div class="container">
-        <!-- Stats Row -->
-        <div class="row mb-4">
-            <div class="col-md-3">
-                <div class="stats-card" style="background: linear-gradient(to right, var(--primary), #004d99);">
-                    <i class="fas fa-users"></i>
-                    <div class="stats-value">{{ $users->count() }}</div>
-                    <div class="stats-label">Người dùng</div>
+    <div class="container-fluid px-0">
+        <div class="dashboard-page-header">
+            <div>
+                <h1 class="dashboard-page-title">Tổng quan hệ thống</h1>
+                <p class="dashboard-page-subtitle">Theo dõi quy mô người dùng, đơn hàng và doanh thu toàn sàn.</p>
+            </div>
+            <div class="d-flex flex-wrap gap-2">
+                <a href="{{ route('admin.products.index') }}" class="btn btn-outline-secondary btn-sm">
+                    <i class="bi bi-check2-square me-1"></i> Duyệt sản phẩm
+                </a>
+                <a href="{{ route('admin.wallet') }}" class="btn btn-primary btn-sm">
+                    <i class="bi bi-wallet2 me-1"></i> Xem ví &amp; dòng tiền
+                </a>
+            </div>
+        </div>
+
+        <div class="row g-3 mb-4">
+            <div class="col-12 col-sm-6 col-xl-3">
+                <div class="stats-card is-primary">
+                    <div>
+                        <div class="stats-card-label">Tổng người dùng</div>
+                        <div class="stats-card-value">{{ number_format($users->count()) }}</div>
+                        <div class="stats-card-meta">Tài khoản đăng ký trên sàn</div>
+                    </div>
+                    <span class="stats-card-icon"><i class="bi bi-people"></i></span>
                 </div>
             </div>
-            <div class="col-md-3">
-                <div class="stats-card" style="background: linear-gradient(to right, var(--success), #1e7e34);">
-                    <i class="fas fa-shopping-cart"></i>
-                    <div class="stats-value">{{ $totalOrders }}</div>
-                    <div class="stats-label">Đơn hàng</div>
+
+            <div class="col-12 col-sm-6 col-xl-3">
+                <div class="stats-card">
+                    <div>
+                        <div class="stats-card-label">Tổng đơn hàng</div>
+                        <div class="stats-card-value">{{ number_format($totalOrders) }}</div>
+                        <div class="stats-card-meta">Đơn đã ghi nhận hệ thống</div>
+                    </div>
+                    <span class="stats-card-icon"><i class="bi bi-bag-check"></i></span>
                 </div>
             </div>
-            <div class="col-md-3">
-                <div class="stats-card" style="background: linear-gradient(to right, var(--info), #138496);">
-                    <i class="fas fa-box"></i>
-                    <div class="stats-value">{{ $totalProducts }}</div>
-                    <div class="stats-label">Sản phẩm</div>
+
+            <div class="col-12 col-sm-6 col-xl-3">
+                <div class="stats-card">
+                    <div>
+                        <div class="stats-card-label">Tổng sản phẩm</div>
+                        <div class="stats-card-value">{{ number_format($totalProducts) }}</div>
+                        <div class="stats-card-meta">Sản phẩm đang quản lý</div>
+                    </div>
+                    <span class="stats-card-icon"><i class="bi bi-box-seam"></i></span>
                 </div>
             </div>
-            <div class="col-md-3">
-                <div class="stats-card" style="background: linear-gradient(to right, var(--warning), #d39e00);">
-                    <i class="fas fa-money-bill-wave"></i>
-                    <div class="stats-value">{{ number_format($totalRevenue, 0, ',', '.') }} VND</div>
-                    <div class="stats-label">Doanh thu toàn sàn</div>
+
+            <div class="col-12 col-sm-6 col-xl-3">
+                <div class="stats-card">
+                    <div>
+                        <div class="stats-card-label">Tổng doanh thu</div>
+                        <div class="stats-card-value">{{ number_format($totalRevenue, 0, ',', '.') }} đ</div>
+                        <div class="stats-card-meta">Giá trị giao dịch tích lũy</div>
+                    </div>
+                    <span class="stats-card-icon"><i class="bi bi-cash-stack"></i></span>
                 </div>
             </div>
         </div>
 
-        <!-- Charts Row -->
-        <div class="row mb-4">
-            <div class="col-md-8">
-                <div class="dashboard-card">
-                    <div class="card-header">Tình trạng sản phẩm (Toàn Sàn)</div>
-                    <div class="card-body">
-                        <div class="chart-container">
+        <div class="row g-4">
+            <div class="col-12 col-lg-7">
+                <div class="dashboard-card h-100">
+                    <div class="dashboard-card-header">
+                        <h2 class="dashboard-card-title">Trạng thái sản phẩm trên sàn</h2>
+                        <span class="text-muted small">Phân bổ kiểm duyệt</span>
+                    </div>
+                    <div class="dashboard-card-body">
+                        <div class="chart-canvas-wrap">
                             <canvas id="productStatusChart"></canvas>
                         </div>
                     </div>
                 </div>
             </div>
-            <div class="col-md-4">
-                <div class="dashboard-card">
-                    <div class="card-header">Phân loại người dùng</div>
-                    <div class="card-body">
-                        <div class="chart-container">
+
+            <div class="col-12 col-lg-5">
+                <div class="dashboard-card h-100">
+                    <div class="dashboard-card-header">
+                        <h2 class="dashboard-card-title">Cơ cấu người dùng</h2>
+                        <span class="text-muted small">Theo vai trò tài khoản</span>
+                    </div>
+                    <div class="dashboard-card-body">
+                        <div class="chart-canvas-wrap">
                             <canvas id="userTypeChart"></canvas>
                         </div>
                     </div>
                 </div>
             </div>
         </div>
-
-        <!-- User Management & Notifications Row -->
-        <!-- Thêm phần quản lý người dùng và gửi thông báo ở đây -->
-        <!-- <div class="row mb-4">
-                        <div class="col-md-8">
-                            <div class="dashboard-card">
-                                <div class="card-header d-flex justify-content-between align-items-center">
-                                     Search và Add Buttons
-                                    <span>Quản lý người dùng</span>
-                                    <div>
-                                        <button class="btn btn-sm btn-secondary" data-toggle="collapse"
-                                            data-target="#searchPanel">
-                                            <i class="fas fa-search"></i> Tìm kiếm
-                                        </button>
-                                        <a class="btn btn-sm btn-primary" href="{{ route('users.create') }}">
-                                            <i class="fas fa-plus"></i> Thêm mới
-                                        </a>
-                                    </div>
-                                </div>
-
-
-                                <div class="collapse mt-2" id="searchPanel" style="">
-                                    <form method="GET" action="{{ route('admin.dashboard') }}" class="form-inline mb-3"
-                                        style="align-items: left;">
-                                        <div class="form-group mr-2">
-                                            <input type="text" name="keyword" value="{{ request('keyword') }}"
-                                                class="form-control form-control-sm" placeholder="Nhập tên người dùng"
-                                                style="height: 55px;">
-                                        </div>
-                                        <button type="submit" class="btn btn-sm btn-success">
-                                            <i class="fas fa-filter"></i> Lọc
-                                        </button>
-                                    </form>
-                                </div>
-
-
-                                @if (session()->has('message'))
-    <h3 style="align-self: center">{{ session('message') }}</h3>
-    @endif
-                                <div class="card-body">
-                                    <div class="table-responsive">
-                                        <table class="table table-hover">
-                                            <thead>
-                                                <tr>
-                                                    <th>ID</th>
-                                                    <th>Tên người dùng</th>
-                                                    <th>Email</th>
-                                                    <th>Vai trò</th>
-                                                    <th>Trạng thái</th>
-                                                    <th>Hành động</th>
-                                                </tr>
-                                            </thead>
-                                            <tbody>
-                                                @foreach ($users as $user)
-    <tr>
-                                                    <td>{{ $user->id }}</td>
-                                                    <td>{{ $user->name }}</td>
-                                                    <td>{{ $user->email }}</td>
-                                                    <td>
-                                                        {{ $user->role }}
-                                                         cái này nữa làm cái form select để đổi role
-                                                            form này sẽ xuất hiện khi bấm nút edit ( edit sẽ thay đổi dc tên email vs role)
-                                                            <select class="form-control" style="height: 50px;">
-                                                            <option value="Buyer" {{ $user->role == 'buyer' ? 'selected' : '' }}>Buyer</option>
-                                                            <option value="Seller" {{ $user->role == 'seller' ? 'selected' : '' }}>Seller</option>
-                                                            <option value="Admin" {{ $user->role == 'admin' ? 'selected' : '' }}>Admin</option>
-                                                        </select>
-                                                    </td>
-                                                    @if ($user->status == 'inactive')
-    <td><span class="badge badge-warning">Inactive</span></td>
-@else
-    <td><span class="badge badge-success">Active</span></td>
-    @endif
-                                                    <td>
-                                                        <a class="btn btn-sm btn-info"
-                                                            href="{{ route('users.edit', $user->id) }}">
-                                                            <i class="fas fa-edit"></i>
-                                                        </a>
-                                                        <form action="{{ route('users.destroy', $user->id) }}" method="POST"
-                                                            style="display:inline;">
-                                                            @csrf
-                                                            @method('DELETE')
-                                                            <button class="btn btn-sm btn-danger"><i
-                                                                    class="fas fa-trash"></i></button>
-                                                        </form>
-                                                    </td>
-                                                </tr>
-    @endforeach
-                                            </tbody>
-                                        </table>
-
-                                        Pagination
-                                        {{ $users->links() }}
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-
-
-                    </div>-->
     </div>
-   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+@endsection
 
-<script>
-document.addEventListener("DOMContentLoaded", function() {
+@push('scripts')
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            if (typeof Chart === 'undefined') return;
 
-    //BD1: PHÂN LOẠI NGƯỜI DÙNG
-    const userChartData = @json($userChartData ?? ['labels' => [], 'values' => []]);
-    if (document.getElementById('userTypeChart') && userChartData.values.length > 0) {
-        const ctxUser = document.getElementById('userTypeChart').getContext('2d');
-        new Chart(ctxUser, {
-            type: 'pie',
-            data: {
-                labels: userChartData.labels,
-                datasets: [{
-                    data: userChartData.values,
-                    backgroundColor: ['rgba(0, 123, 255, 0.7)', 'rgba(40, 167, 69, 0.7)'],
-                    borderColor: '#fff',
-                    borderWidth: 2
-                }]
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                plugins: { legend: { position: 'bottom' } }
-            }
-        });
-    }
+            const userChartData = @json($userChartData ?? ['labels' => [], 'values' => []]);
+            const productStatusData = @json($productStatusData ?? ['labels' => [], 'values' => []]);
 
-    //BD2: TÌNH TRẠNG SẢN PHẨM
-    const productStatusData = @json($productStatusData ?? ['labels' => [], 'values' => []]);
-
-    if (document.getElementById('productStatusChart') && productStatusData.values.length > 0) {
-        const ctxProduct = document.getElementById('productStatusChart').getContext('2d');
-        new Chart(ctxProduct, {
-            type: 'doughnut',
-            data: {
-                labels: productStatusData.labels,
-                datasets: [{
-                    data: productStatusData.values,
-                    backgroundColor: [
-                        'rgba(255, 193, 7, 0.7)',  // Pending (Vàng)
-                        'rgba(40, 167, 69, 0.7)',  // Approved (Xanh lá)
-                        'rgba(220, 53, 69, 0.7)',  // Rejected (Đỏ)
-                        'rgba(108, 117, 125, 0.7)' // Hidden (Xám)
-                    ],
-                    borderColor: '#fff',
-                    borderWidth: 2
-                }]
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                plugins: {
-                    legend: {
-                        position: 'bottom',
+            const userCanvas = document.getElementById('userTypeChart');
+            if (userCanvas) {
+                new Chart(userCanvas, {
+                    type: 'doughnut',
+                    data: {
+                        labels: userChartData.labels,
+                        datasets: [{
+                            data: userChartData.values,
+                            backgroundColor: ['#1d4ed8', '#475569', '#94a3b8', '#cbd5e1'],
+                            borderColor: '#ffffff',
+                            borderWidth: 2
+                        }]
                     },
-                    tooltip: {
-                        callbacks: {
-                            // Hiển thị: "Pending: 50 (10%)"
-                            label: function(context) {
-                                let label = context.label || '';
-                                if (label) {
-                                    label += ': ';
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        cutout: '66%',
+                        plugins: {
+                            legend: {
+                                position: 'bottom',
+                                labels: {
+                                    usePointStyle: true,
+                                    padding: 16,
+                                    font: { family: "'Plus Jakarta Sans', sans-serif", size: 12 }
                                 }
-                                const value = context.parsed;
-                                label += value;
-
-                                const total = context.chart.data.datasets[0].data.reduce((a, b) => a + b, 0);
-                                const percentage = (value / total * 100).toFixed(1);
-                                label += ` (${percentage}%)`;
-
-                                return label;
                             }
                         }
                     }
-                }
+                });
+            }
+
+            const productCanvas = document.getElementById('productStatusChart');
+            if (productCanvas) {
+                new Chart(productCanvas, {
+                    type: 'bar',
+                    data: {
+                        labels: productStatusData.labels,
+                        datasets: [{
+                            label: 'Số lượng sản phẩm',
+                            data: productStatusData.values,
+                            backgroundColor: '#1d4ed8',
+                            borderRadius: 6,
+                            maxBarThickness: 44
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                grid: { color: 'rgba(17, 24, 39, 0.06)' },
+                                ticks: { precision: 0, font: { family: "'JetBrains Mono', monospace", size: 11 } }
+                            },
+                            x: {
+                                grid: { display: false },
+                                ticks: { font: { family: "'Plus Jakarta Sans', sans-serif", size: 12 } }
+                            }
+                        },
+                        plugins: {
+                            legend: { display: false }
+                        }
+                    }
+                });
             }
         });
-    }
-});
-</script>
-@endsection
+    </script>
+@endpush

@@ -1,298 +1,245 @@
 @extends('layouts.app')
 
 @section('content')
+    @livewire('main-page')
+
     <div class="container">
-        @livewire('main-page')
-        <!--
-                                        <section class="container my-5">
-                                            <div class="d-flex justify-content-between align-items-center mb-3">
-                                                <h2 class="fw-bold text-danger"><i class="fas fa-bolt"></i> FLASH SALE TOÀN SÀN</h2>
-                                                <a href="/products" class="text-primary">Xem tất cả ></a>
-                                            </div>
-                                            <div class="row g-3">
-
-                                                <div class="col-6 col-md-3">
-                                                    <div class="card h-100 border-0 shadow-sm text-center">
-                                                        <div class="position-relative">
-                                                            <img src="https://cdn.tgdd.vn/Products/Images/42/309821/iphone-15-pro-max-blue-thumbnew-600x600.jpg"
-                                                                class="card-img-top p-3" alt="SP">
-                                                            <span class="badge bg-danger position-absolute top-0 start-0 m-2">-15%</span>
-                                                        </div>
-                                                        <div class="card-body">
-                                                            <h6 class="fw-semibold">iPhone 15 Pro Max 256GB</h6>
-                                                            <p class="text-danger fw-bold mb-1">28.990.000₫
-                                                                <span class="text-muted text-decoration-line-through small">31.990.000₫</span>
-                                                            </p>
-                                                            <p class="small text-muted mb-2">Được bán bởi <strong>TechZoneVN</strong></p>
-                                                            <button class="btn btn-outline-primary btn-sm w-100">Thêm vào giỏ</button>
-                                                        </div>
-                                                    </div>
-                                                </div>
-
-                                            </div>
-                                        </section>
-                                    -->
-        <section class="container my-5 category-section">
-            <div class="text-center mb-5">
-                <h2 class="fw-bold display-6">KHÁM PHÁ DANH MỤC</h2>
-                <div class="d-inline-block bg-primary" style="height: 4px; width: 60px; border-radius: 2px;"></div>
+        {{-- Danh mục sản phẩm --}}
+        <section class="section-block category-section pt-0 pb-0">
+            <div class="section-header-row">
+                <div>
+                    <h2 class="section-heading">Danh mục sản phẩm</h2>
+                    <p class="section-subheading">Chọn nhóm thiết bị để lọc nhanh theo thương hiệu và mức giá</p>
+                </div>
+                <a href="{{ route('products.list') }}" class="section-link">
+                    <span>Xem tất cả sản phẩm</span>
+                    <i class="bi bi-arrow-right"></i>
+                </a>
             </div>
 
-            <div class="row g-4">
+            <div class="row g-3">
                 @php
-                    // Lưu ý: Tốt nhất nên truyền biến này từ Controller thay vì gọi trực tiếp ở View
                     $categories = app(App\Http\Controllers\CategoryController::class)->getCategories();
-
-                    // Mảng màu gradient ngẫu nhiên để mỗi danh mục 1 màu khác nhau (cho sinh động)
-                    $gradients = [
-                        'linear-gradient(45deg, #ff9a9e 0%, #fad0c4 99%, #fad0c4 100%)',
-                        'linear-gradient(120deg, #a1c4fd 0%, #c2e9fb 100%)',
-                        'linear-gradient(120deg, #84fab0 0%, #8fd3f4 100%)',
-                        'linear-gradient(120deg, #fccb90 0%, #d57eeb 100%)',
-                    ];
+                    $catIcons = ['bi-phone', 'bi-smartwatch', 'bi-headphones', 'bi-usb-plug'];
                 @endphp
 
                 @foreach ($categories as $index => $cat)
-                    <div class="col-6 col-md-3">
-                        <a href="{{ route('products.list', ['category' => $cat->id]) }}" class="text-decoration-none">
-                            <div class="modern-cat-card">
-                                {{-- Tạo Icon tự động từ chữ cái đầu và màu ngẫu nhiên --}}
-                                <div class="cat-icon-placeholder"
-                                    style="background: {{ $gradients[$index % count($gradients)] }};">
-                                    {{ Str::substr($cat->name, 0, 1) }}
-                                </div>
-
+                    <div class="col-6 col-lg-3">
+                        <a href="{{ route('products.list', ['category' => $cat->id]) }}" class="modern-cat-card">
+                            <span class="cat-icon-placeholder" aria-hidden="true">
+                                <i class="bi {{ $catIcons[$index % count($catIcons)] }}"></i>
+                            </span>
+                            <div class="min-w-0">
                                 <h6>{{ $cat->name }}</h6>
-
-                                {{-- Mũi tên chỉ hiện khi hover --}}
-                                <div class="cat-arrow">
-                                    <i class="fas fa-arrow-right"></i>
-                                </div>
+                                <div class="cat-meta">Khám phá ngay</div>
                             </div>
+                            <i class="bi bi-arrow-right cat-arrow" aria-hidden="true"></i>
                         </a>
                     </div>
                 @endforeach
             </div>
         </section>
 
-        <section class="container my-5">
-            {{-- HEADER VÀ BỘ LỌC --}}
-            <div class="d-flex flex-column flex-md-row justify-content-between align-items-center mb-4">
+        {{-- Sản phẩm nổi bật --}}
+        <section class="section-block">
+            <div class="section-header-row">
                 <div>
-                    <h2 class="fw-bold mb-2 mb-md-0 display-6">SẢN PHẨM NỔI BẬT</h2>
-                    <div class="bg-primary d-none d-md-block" style="height: 4px; width: 60px; border-radius: 2px;"></div>
+                    <h2 class="section-heading">Sản phẩm nổi bật</h2>
+                    <p class="section-subheading">Sắp xếp theo thời gian đăng, lượt mua hoặc điểm đánh giá</p>
                 </div>
 
-                <div class="d-flex align-items-center gap-3 mt-3 mt-md-0">
-                    <div class="btn-group shadow-sm" role="group">
+                <div class="d-flex flex-wrap align-items-center gap-3">
+                    <div class="btn-group" role="group" aria-label="Sắp xếp sản phẩm">
                         <a href="{{ route('home', ['sort' => 'newest']) }}"
-                            class="btn btn-sm px-3 {{ request('sort') == 'newest' || !request('sort') ? 'btn-primary' : 'btn-outline-primary' }}">Mới
-                            nhất</a>
+                            class="btn btn-sm {{ request('sort') == 'newest' || !request('sort') ? 'btn-primary' : 'btn-outline-primary' }}">Mới nhất</a>
                         <a href="{{ route('home', ['sort' => 'best_seller']) }}"
-                            class="btn btn-sm px-3 {{ request('sort') == 'best_seller' ? 'btn-primary' : 'btn-outline-primary' }}">Bán
-                            chạy</a>
+                            class="btn btn-sm {{ request('sort') == 'best_seller' ? 'btn-primary' : 'btn-outline-primary' }}">Bán chạy</a>
                         <a href="{{ route('home', ['sort' => 'top_rated']) }}"
-                            class="btn btn-sm px-3 {{ request('sort') == 'top_rated' ? 'btn-primary' : 'btn-outline-primary' }}">Đánh
-                            giá cao</a>
+                            class="btn btn-sm {{ request('sort') == 'top_rated' ? 'btn-primary' : 'btn-outline-primary' }}">Đánh giá cao</a>
                     </div>
-                    <a href="{{ route('products.list') }}"
-                        class="text-primary text-decoration-none fw-bold text-nowrap ms-2">Xem tất cả <i
-                            class="fas fa-arrow-right small ms-1"></i></a>
+                    <a href="{{ route('products.list') }}" class="section-link text-nowrap">
+                        <span>Xem tất cả</span>
+                        <i class="bi bi-arrow-right"></i>
+                    </a>
                 </div>
             </div>
 
-            {{-- DANH SÁCH SẢN PHẨM --}}
-            <div class="row g-4">
+            <div class="row g-3">
                 @forelse ($products as $product)
-                    <div class="col-6 col-md-3">
-
-                        {{-- CARD BẮT ĐẦU --}}
-                        <div class="modern-product-card">
-
-                            {{-- Link bao quanh Ảnh & Nội dung (trừ nút bấm) --}}
-                            <a href="{{ route('products.detail', ['id' => $product->id]) }}"
-                                class="text-decoration-none text-dark d-contents">
-
-                                {{-- 1. Ảnh sản phẩm --}}
+                    <div class="col-6 col-md-4 col-lg-3">
+                        <article class="modern-product-card">
+                            <a href="{{ route('products.detail', ['id' => $product->id]) }}" class="text-decoration-none text-dark">
                                 <div class="product-img-wrapper">
                                     @if ($product->original_price && $product->original_price > $product->price)
-                                        <div class="modern-discount-badge">
+                                        <span class="modern-discount-badge">
                                             -{{ round(100 - ($product->price / $product->original_price) * 100) }}%
-                                        </div>
+                                        </span>
                                     @endif
 
                                     <img src="{{ $product->images->isNotEmpty() ? asset('storage/' . $product->images->first()->image_path) : asset('storage/product_images/default.jpg') }}"
                                         alt="{{ $product->name }}" class="modern-product-img">
                                 </div>
-
-                                {{-- 2. Nội dung (Body) --}}
-                                <div class="product-body">
-                                    {{-- Tên --}}
-                                    <h5 class="product-title" title="{{ $product->name }}">
-                                        {{ $product->name }}
-                                    </h5>
-
-                                    {{-- Thông tin phụ --}}
-                                    <div class="d-flex justify-content-between align-items-center mb-2 small text-muted">
-                                        <span>{{ Str::limit($product->brand->name ?? 'N/A', 15) }}</span>
-
-                                        {{-- Logic hiển thị phụ (Rating hoặc Tồn kho) --}}
-                                        @if (request('sort') == 'top_rated' && isset($product->reviews_avg_rating))
-                                            <span class="text-warning fw-bold"><i class="fas fa-star"></i>
-                                                {{ round($product->reviews_avg_rating, 1) }}</span>
-                                        @elseif (request('sort') == 'best_seller' && isset($product->order_items_sum_quantity))
-                                            <span class="text-success fw-bold">Đã bán:
-                                                {{ $product->order_items_sum_quantity }}</span>
-                                        @else
-                                            <span>Kho: <b>{{ $product->stock }}</b></span>
-                                        @endif
-                                    </div>
-
-                                    {{-- Giá tiền --}}
-                                    <div class="mt-auto">
-                                        <span class="product-price-highlight">
-                                            {{ number_format($product->price, 0, ',', '.') }}₫
-                                        </span>
-                                        @if ($product->original_price > $product->price)
-                                            <span class="text-muted text-decoration-line-through small ms-1">
-                                                {{ number_format($product->original_price, 0, ',', '.') }}₫
-                                            </span>
-                                        @endif
-                                    </div>
-                                </div>
                             </a>
 
-                            {{-- 3. Nút bấm (Footer) --}}
+                            <div class="product-body">
+                                <a href="{{ route('products.detail', ['id' => $product->id]) }}" class="text-decoration-none">
+                                    <h3 class="product-title" title="{{ $product->name }}">{{ $product->name }}</h3>
+                                </a>
+
+                                <div class="product-meta-row">
+                                    <span class="text-truncate">{{ $product->brand->name ?? 'Phổ thông' }}</span>
+
+                                    @if (request('sort') == 'top_rated' && isset($product->reviews_avg_rating))
+                                        <span class="tabular-nums text-warning fw-medium">
+                                            <i class="bi bi-star-fill"></i> {{ round($product->reviews_avg_rating, 1) }}
+                                        </span>
+                                    @elseif (request('sort') == 'best_seller' && isset($product->order_items_sum_quantity))
+                                        <span class="tabular-nums text-success fw-medium">
+                                            Đã bán {{ $product->order_items_sum_quantity }}
+                                        </span>
+                                    @else
+                                        <span class="tabular-nums">Kho: {{ $product->stock }}</span>
+                                    @endif
+                                </div>
+
+                                <div class="mt-auto d-flex align-items-baseline flex-wrap gap-2">
+                                    <span class="product-price-highlight">
+                                        {{ number_format($product->price, 0, ',', '.') }}₫
+                                    </span>
+                                    @if ($product->original_price > $product->price)
+                                        <span class="product-price-old">
+                                            {{ number_format($product->original_price, 0, ',', '.') }}₫
+                                        </span>
+                                    @endif
+                                </div>
+                            </div>
+
                             <div class="product-footer">
                                 <div class="d-flex gap-2">
-                                    {{-- Nút Xem --}}
                                     <a href="{{ route('products.detail', ['id' => $product->id]) }}"
-                                        class="btn btn-outline-primary btn-action-sm" title="Xem">
-                                        <i class="fas fa-eye"></i>
+                                        class="btn btn-outline-primary btn-action-sm d-inline-flex align-items-center justify-content-center"
+                                        title="Xem chi tiết" aria-label="Xem {{ $product->name }}">
+                                        <i class="bi bi-eye"></i>
                                     </a>
 
-                                    {{-- Nút Mua --}}
                                     <div class="flex-grow-1">
                                         @if (Auth::check())
                                             @if (empty(Auth::user()->phoneNumber) || empty(Auth::user()->address))
                                                 <a href="{{ route('general.users.edit', Auth::user()->id) }}"
-                                                    class="btn btn-warning btn-action-sm w-100 text-white"
-                                                    title="Cập nhật thông tin">
-                                                    <i class="fas fa-user-edit"></i>
+                                                    class="btn btn-warning btn-action-sm w-100"
+                                                    title="Cập nhật thông tin để mua hàng">
+                                                    <i class="bi bi-person-gear me-1"></i> Cập nhật
                                                 </a>
                                             @else
                                                 @if ($product->stock > 0)
                                                     <form action="{{ route('buyer.carts.store') }}" method="POST">
                                                         @csrf
-                                                        <input type="hidden" name="product_id"
-                                                            value="{{ $product->id }}">
+                                                        <input type="hidden" name="product_id" value="{{ $product->id }}">
                                                         <input type="hidden" name="quantity" value="1">
-                                                        <button type="submit" class="btn btn-success btn-action-sm w-100">
-                                                            <i class="fas fa-cart-plus me-1"></i> Thêm
+                                                        <button type="submit" class="btn btn-primary btn-action-sm w-100">
+                                                            <i class="bi bi-bag-plus me-1"></i>
+                                                            <span class="d-none d-sm-inline">Thêm vào giỏ</span>
+                                                            <span class="d-inline d-sm-none">Thêm giỏ</span>
                                                         </button>
                                                     </form>
                                                 @else
-                                                    <button class="btn btn-secondary btn-action-sm w-100" disabled>Hết
-                                                        hàng</button>
+                                                    <button class="btn btn-secondary btn-action-sm w-100" disabled>Hết hàng</button>
                                                 @endif
                                             @endif
                                         @else
-                                            <a href="{{ route('login') }}" class="btn btn-success btn-action-sm w-100">
-                                                <i class="fas fa-cart-plus me-1"></i> Thêm
+                                            <a href="{{ route('login') }}" class="btn btn-primary btn-action-sm w-100">
+                                                <i class="bi bi-bag-plus me-1"></i>
+                                                <span class="d-none d-sm-inline">Thêm vào giỏ</span>
+                                                <span class="d-inline d-sm-none">Thêm giỏ</span>
                                             </a>
                                         @endif
                                     </div>
                                 </div>
                             </div>
-
-                        </div>
-                        {{-- CARD KẾT THÚC --}}
-
+                        </article>
                     </div>
                 @empty
-                    <div class="col-12 text-center py-5">
-                        <div class="opacity-50">
-                            <i class="fas fa-box-open fa-3x mb-3 text-secondary"></i>
+                    <div class="col-12">
+                        <div class="surface-card empty-state">
+                            <i class="bi bi-box-seam d-block"></i>
+                            <p class="mb-0">Chưa có sản phẩm nào phù hợp.</p>
                         </div>
-                        <p class="text-muted">Chưa có sản phẩm nào phù hợp.</p>
                     </div>
                 @endforelse
             </div>
         </section>
 
-        <section class="container my-5">
-            <div class="text-center mb-5">
-                <h2 class="fw-bold display-6">TOP CỬA HÀNG UY TÍN</h2>
-                <div class="d-inline-block bg-primary" style="height: 4px; width: 60px; border-radius: 2px;"></div>
+        {{-- Top cửa hàng uy tín --}}
+        <section class="section-block">
+            <div class="section-header-row">
+                <div>
+                    <h2 class="section-heading">Cửa hàng uy tín</h2>
+                    <p class="section-subheading">Các gian hàng đối tác đang hoạt động trên sàn</p>
+                </div>
             </div>
 
-            <div class="row g-4">
-                @forelse ($shops as $index => $shop)
-                    <div class="col-6 col-md-3">
-                        <div class="modern-shop-card pb-4">
-                            {{-- Banner màu --}}
-                            {{-- Mẹo: Dùng index để thay đổi màu banner cho mỗi shop khác nhau --}}
-                            @php
-                                $gradients = [
-                                    'linear-gradient(120deg, #84fab0 0%, #8fd3f4 100%)', // Xanh ngọc
-                                    'linear-gradient(120deg, #fccb90 0%, #d57eeb 100%)', // Cam tím
-                                    'linear-gradient(120deg, #e0c3fc 0%, #8ec5fc 100%)', // Tím xanh
-                                    'linear-gradient(120deg, #ff9a9e 0%, #fecfef 99%, #fecfef 100%)', // Hồng phấn
-                                ];
-                                $bgGradient = $gradients[$index % count($gradients)];
-                            @endphp
-                            <div class="shop-card-banner" style="background: {{ $bgGradient }};"></div>
-
-                            {{-- Avatar Shop --}}
+            <div class="row g-3">
+                @forelse ($shops as $shop)
+                    <div class="col-12 col-md-6">
+                        <div class="modern-shop-card">
                             <div class="shop-avatar-wrapper">
                                 <img src="{{ !empty($shop->img) ? asset('storage/' . $shop->img) : asset('storage/profile_images/default.jpg') }}"
-                                    alt="{{ $shop->name }}" class="shop-avatar-img">
-
-                                {{-- Thêm icon tích xanh cho xịn --}}
-                                <div class="verified-badge" title="Đã xác minh">
-                                    <i class="fas fa-check-circle"></i>
-                                </div>
+                                    alt="{{ $shop->shop_name ?? $shop->name }}" class="shop-avatar-img">
+                                <span class="verified-badge" title="Đã xác minh">
+                                    <i class="bi bi-patch-check-fill"></i>
+                                </span>
                             </div>
 
-                            {{-- Thông tin Shop --}}
-                            <div class="px-3">
-                                <h6 class="shop-name text-truncate">{{ $shop->shop_name }}</h6>
-
-                                <p class="small mb-3">
+                            <div class="flex-grow-1 min-w-0">
+                                <h3 class="shop-name text-truncate">{{ $shop->shop_name }}</h3>
+                                <p class="small mb-0 text-muted tabular-nums">
                                     @if ($shop->seller_reviews_avg_rating)
-                                        <span class="text-warning fw-bold">
-                                            <i class="fas fa-star"></i> {{ round($shop->seller_reviews_avg_rating, 1) }}
+                                        <span class="text-warning fw-medium">
+                                            <i class="bi bi-star-fill"></i> {{ round($shop->seller_reviews_avg_rating, 1) }}
                                         </span>
-                                        <span class="text-muted">/ 5.0</span>
+                                        <span>/ 5.0</span>
                                     @else
-                                        <span class="text-muted">Chưa có đánh giá</span>
+                                        <span>Chưa có đánh giá</span>
                                     @endif
                                 </p>
-
-                                <a href="{{ route('shop.show', ['id' => $shop->id]) }}"
-                                    class="btn btn-sm btn-outline-primary btn-shop-view w-100">
-                                    Xem Shop <i class="fas fa-arrow-right ms-1 small"></i>
-                                </a>
                             </div>
+
+                            <a href="{{ route('shop.show', ['id' => $shop->id]) }}"
+                                class="btn btn-outline-primary btn-sm btn-shop-view flex-shrink-0">
+                                Xem gian hàng <i class="bi bi-arrow-right ms-1"></i>
+                            </a>
                         </div>
                     </div>
                 @empty
-                    <div class="col-12 text-center py-5">
-                        <p class="text-muted fs-5">Chưa có cửa hàng nổi bật nào.</p>
+                    <div class="col-12">
+                        <div class="surface-card empty-state">
+                            <p class="mb-0">Chưa có cửa hàng nổi bật nào.</p>
+                        </div>
                     </div>
                 @endforelse
             </div>
         </section>
 
-        <section class="container my-5">
+        {{-- Khám phá nhanh --}}
+        <section class="section-block">
             <div class="row g-3">
                 <div class="col-md-6">
-                    <img src="https://cdnv2.tgdd.vn/mwg-static/tgdd/Banner/8f/04/8f0489b955b6830ca76cf81d88c637b1.png"
-                        class="w-100 rounded shadow" alt="promo">
+                    <a href="{{ route('products.list') }}" class="surface-card p-4 d-flex align-items-center justify-content-between text-decoration-none text-dark h-100">
+                        <div>
+                            <h3 class="h5 mb-1">Bộ lọc thông số chi tiết</h3>
+                            <p class="small text-muted mb-0">Tìm theo mức giá, thương hiệu và tình trạng còn hàng</p>
+                        </div>
+                        <span class="btn btn-outline-primary btn-sm flex-shrink-0 ms-3">Lọc sản phẩm</span>
+                    </a>
                 </div>
                 <div class="col-md-6">
-                    <img src="https://cdnv2.tgdd.vn/mwg-static/tgdd/Banner/05/5b/055b9ec5647886f88b0b64f14b1b5971.png"
-                        class="w-100 rounded shadow" alt="promo">
+                    <a href="{{ route('home', ['sort' => 'best_seller']) }}" class="surface-card p-4 d-flex align-items-center justify-content-between text-decoration-none text-dark h-100">
+                        <div>
+                            <h3 class="h5 mb-1">Sản phẩm bán chạy trên sàn</h3>
+                            <p class="small text-muted mb-0">Xem các thiết bị được nhiều người mua chọn nhất</p>
+                        </div>
+                        <span class="btn btn-outline-primary btn-sm flex-shrink-0 ms-3">Xem ngay</span>
+                    </a>
                 </div>
             </div>
         </section>

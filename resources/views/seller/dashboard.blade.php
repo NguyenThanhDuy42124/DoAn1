@@ -1,211 +1,179 @@
 @extends('layouts.SellerDashBoard')
+
+@section('title', 'Tổng quan cửa hàng — DDK Mobile Market')
+
 @section('content')
-<div class="container">
-    
-    <div class="page-header mt-4 mb-4">
-        <h1 class="h2">Tổng quan</h1>
-        <p class="text-muted">Chào mừng trở lại, đây là những gì đang diễn ra hôm nay.</p>
-    </div>
+    <div class="container-fluid px-0">
+        <div class="dashboard-page-header">
+            <div>
+                <h1 class="dashboard-page-title">Tổng quan cửa hàng</h1>
+                <p class="dashboard-page-subtitle">Theo dõi doanh thu trong ngày, đơn hàng mới và trạng thái kho sản phẩm.</p>
+            </div>
+            <div class="d-flex flex-wrap gap-2">
+                <a href="{{ route('seller.orders.index') }}" class="btn btn-outline-secondary btn-sm">
+                    <i class="bi bi-receipt me-1"></i> Xử lý đơn hàng
+                </a>
+                <a href="{{ route('seller.products.create') }}" class="btn btn-primary btn-sm">
+                    <i class="bi bi-plus-lg me-1"></i> Đăng sản phẩm mới
+                </a>
+            </div>
+        </div>
 
-    <div class="row g-4 mb-4">
-        
-        <div class="col-md-6 col-lg-3">
-    <div class="card shadow-sm h-100 border-start border-primary border-4">
-        <div class="card-body">
-            <div class="d-flex align-items-center">
-                <div class="flex-grow-1">
-                    <div class="text-muted text-uppercase small fw-bold">Doanh thu (Hôm nay)</div>
-                    <h3 class="fw-bold mb-0 mt-2">{{ number_format($todayRevenue ?? 0, 0, ',', '.') }} đ</h3>
+        <div class="row g-3 mb-4">
+            <div class="col-12 col-sm-6 col-xl-3">
+                <div class="stats-card is-primary">
+                    <div>
+                        <div class="stats-card-label">Doanh thu hôm nay</div>
+                        <div class="stats-card-value">{{ number_format($todayRevenue ?? 0, 0, ',', '.') }} đ</div>
+                        <div class="stats-card-meta">Cập nhật theo đơn trong ngày</div>
+                    </div>
+                    <span class="stats-card-icon"><i class="bi bi-cash-coin"></i></span>
                 </div>
-                <div class="fs-2 text-primary">
-                    <i class="fas fa-dollar-sign"></i>
+            </div>
+
+            <div class="col-12 col-sm-6 col-xl-3">
+                <div class="stats-card">
+                    <div>
+                        <div class="stats-card-label">Đơn hàng hôm nay</div>
+                        <div class="stats-card-value">{{ number_format($todayOrderCount ?? 0) }}</div>
+                        <div class="stats-card-meta">Đơn phát sinh 24h qua</div>
+                    </div>
+                    <span class="stats-card-icon"><i class="bi bi-bag"></i></span>
+                </div>
+            </div>
+
+            <div class="col-12 col-sm-6 col-xl-3">
+                <div class="stats-card">
+                    <div>
+                        <div class="stats-card-label">Sản phẩm đang bán</div>
+                        <div class="stats-card-value">{{ number_format($approvedProductCount) }}</div>
+                        <div class="stats-card-meta">Đã duyệt hiển thị trên sàn</div>
+                    </div>
+                    <span class="stats-card-icon"><i class="bi bi-check2-circle"></i></span>
+                </div>
+            </div>
+
+            <div class="col-12 col-sm-6 col-xl-3">
+                <div class="stats-card">
+                    <div>
+                        <div class="stats-card-label">Sản phẩm chờ duyệt</div>
+                        <div class="stats-card-value">{{ number_format($pendingProductCount) }}</div>
+                        <div class="stats-card-meta">Đang đợi quản trị kiểm duyệt</div>
+                    </div>
+                    <span class="stats-card-icon"><i class="bi bi-hourglass-split"></i></span>
                 </div>
             </div>
         </div>
-    </div>
-</div>
 
-        <div class="col-md-6 col-lg-3">
-            <div class="card shadow-sm h-100 border-start border-success border-4">
-                <div class="card-body">
-                    <div class="d-flex align-items-center">
-                        <div class="flex-grow-1">
-                            <div class="text-muted text-uppercase small fw-bold">Đơn hàng (Hôm nay)</div>
-                            <h3 class="fw-bold mb-0 mt-2">{{ $todayOrderCount ?? 0 }}</h3>
+        <div class="row g-4">
+            <div class="col-12 col-lg-8">
+                <div class="dashboard-card h-100">
+                    <div class="dashboard-card-header">
+                        <div>
+                            <h2 class="dashboard-card-title">Doanh thu 7 ngày qua</h2>
                         </div>
-                        <div class="fs-2 text-success">
-                            <i class="fas fa-shopping-cart"></i>
+                        <a href="{{ route('seller.reports.index') }}" class="btn btn-outline-secondary btn-sm">
+                            Xem báo cáo chi tiết
+                        </a>
+                    </div>
+                    <div class="dashboard-card-body">
+                        <div class="chart-canvas-wrap">
+                            <canvas id="revenueChart"></canvas>
                         </div>
                     </div>
                 </div>
             </div>
-        </div>
 
-       <div class="col-md-6 col-lg-3">
-    <div class="card shadow-sm h-100 border-start border-info border-4">
-        <div class="card-body">
-            <div class="d-flex align-items-center">
-                <div class="flex-grow-1">
-                    <div class="text-muted text-uppercase small fw-bold">Sản phẩm đang bán</div>
-                    
-                    <h3 class="fw-bold mb-0 mt-2">{{ $approvedProductCount }}</h3>
-                    
-                </div>
-                <div class="fs-2 text-info">
-                    <i class="fas fa-box"></i>
-                </div>
-            </div>
-        </div>
-    </div>
-</div>
-        <div class="col-md-6 col-lg-3">
-    <div class="card shadow-sm h-100 border-start border-warning border-4">
-        <div class="card-body">
-            <div class="d-flex align-items-center">
-                <div class="flex-grow-1">
-                    <div class="text-muted text-uppercase small fw-bold">Sản phẩm chờ duyệt</div>
-                    
-                    <h3 class="fw-bold mb-0 mt-2">{{ $pendingProductCount }}</h3>
-                    
-                </div>
-                <div class="fs-2 text-warning">
-                    <i class="fas fa-pause-circle"></i>
-                </div>
-            </div>
-        </div>
-    </div>
-</div>
-    </div>
-
-    <div class="row g-4">
-        
-        <div class="col-lg-8">
-    <div class="card shadow-sm h-100">
-        <div class="card-header d-flex justify-content-between align-items-center">
-            <h5 class="card-title mb-0"><i class="fas fa-chart-bar me-2"></i>Báo cáo doanh thu (7 ngày qua)</h5>
-            <a href="{{ route('seller.reports.index') }}" class="btn btn-sm btn-outline-primary">Xem chi tiết</a>
-        </div>
-        <div class="card-body">
-            <div style="position: relative; height: 350px;">
-                <canvas id="revenueChart"></canvas>
-            </div>
-        </div>
-    </div>
-</div>
-
-        <div class="col-lg-4">
-    <div class="card shadow-sm h-100">
-        <div class="card-header">
-            <h5 class="card-title mb-0"><i class="fas fa-list-ul me-2"></i>Đơn hàng mới nhất</h5>
-        </div>
-        <div class="card-body p-0">
-            <div class="list-group list-group-flush">
-                
-                @forelse($latestOrders as $order)
-                    <a href="{{ route('seller.orders.show', $order->id) }}" class="list-group-item list-group-item-action">
-                        <div class="d-flex w-100 justify-content-between">
-                            <h6 class="mb-1">Đơn hàng #{{ $order->id }}</h6>
-                            <small class="text-muted">{{ $order->created_at->locale('vi')->diffForHumans() }}</small>
-                        </div>
-                        <p class="mb-1 fw-bold text-success">{{ number_format($order->total_price, 0, ',', '.') }} đ</p>
-                        <small>{{ $order->buyer_name }}</small>
-                    </a>
-                @empty
-                    <div class="list-group-item">
-                        <p class="text-muted mb-0 text-center">Không có đơn hàng mới nào.</p>
+            <div class="col-12 col-lg-4">
+                <div class="dashboard-card h-100 d-flex flex-column">
+                    <div class="dashboard-card-header">
+                        <h2 class="dashboard-card-title">Đơn hàng mới nhất</h2>
+                        <a href="{{ route('seller.orders.index') }}" class="small text-decoration-none">Tất cả</a>
                     </div>
-                @endforelse
 
+                    <div class="flex-grow-1">
+                        @forelse ($latestOrders as $order)
+                            <a href="{{ route('seller.orders.show', $order->id) }}" class="latest-order-item">
+                                <div class="min-w-0">
+                                    <div class="fw-semibold font-mono small">Đơn #{{ $order->id }}</div>
+                                    <div class="text-muted small text-truncate">{{ $order->buyer_name }}</div>
+                                </div>
+                                <div class="text-end flex-shrink-0">
+                                    <div class="fw-semibold font-mono small text-primary">
+                                        {{ number_format($order->total_price, 0, ',', '.') }} đ
+                                    </div>
+                                    <div class="text-muted" style="font-size: 0.75rem;">
+                                        {{ $order->created_at?->locale('vi')->diffForHumans() }}
+                                    </div>
+                                </div>
+                            </a>
+                        @empty
+                            <div class="p-4 text-center text-muted small">
+                                Chưa có đơn hàng nào gần đây.
+                            </div>
+                        @endforelse
+                    </div>
+
+                    <div class="px-4 py-3 border-top bg-light text-center">
+                        <a href="{{ route('seller.orders.index') }}" class="small fw-medium text-decoration-none">
+                            Xem tất cả đơn hàng
+                        </a>
+                    </div>
+                </div>
             </div>
         </div>
-        <div class="card-footer text-center">
-            <a href="{{ route('seller.orders.index') }}">Xem tất cả đơn hàng</a>
-        </div>
     </div>
-</div>
-    </div>
+@endsection
 
-</div>
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+@push('scripts')
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            if (typeof Chart === 'undefined') return;
+            const canvas = document.getElementById('revenueChart');
+            if (!canvas) return;
 
-<script>
-    document.addEventListener("DOMContentLoaded", function() {
-        
-        // Hàm để định dạng số tiền
-        function formatCurrency(value) {
-            return new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(value);
-        }
-
-        // 1. Lấy dữ liệu động từ API Laravel
-        fetch('{{ route("seller.api.revenue.report") }}') // <-- Gọi route đã tạo
-            .then(response => {
-                if (!response.ok) {
-                    throw new Error('Network response was not ok ' + response.statusText);
-                }
-                return response.json();
-            })
-            .then(data => {
-                // 2. Xử lý dữ liệu
-                const labels = data.map(item => {
-                    const date = new Date(item.date);
-                    return `${date.getDate()}/${date.getMonth() + 1}`; // Format: "25/10"
-                });
-                
-                const revenueData = data.map(item => item.revenue);
-
-                // 3. Vẽ biểu đồ
-                const ctx = document.getElementById('revenueChart').getContext('2d');
-                new Chart(ctx, {
-                    type: 'bar',
-                    data: {
-                        labels: labels,
-                        datasets: [{
-                            label: 'Doanh thu',
-                            data: revenueData,
-                            backgroundColor: 'rgba(0, 123, 255, 0.5)',
-                            borderColor: 'rgba(0, 123, 255, 1)',
-                            borderWidth: 1,
-                            borderRadius: 5
-                        }]
-                    },
-                    options: {
-                        responsive: true,
-                        maintainAspectRatio: false,
-                        scales: {
-                            y: {
-                                beginAtZero: true,
-                                ticks: {
-                                    callback: function(value) {
-                                        if (value >= 1000000) return (value / 1000000) + ' Tr';
-                                        if (value >= 1000) return (value / 1000) + ' k';
-                                        return formatCurrency(value);
-                                    }
-                                }
-                            }
+            fetch('{{ route("seller.api.revenue.report") }}')
+                .then(response => response.json())
+                .then(data => {
+                    new Chart(canvas, {
+                        type: 'line',
+                        data: {
+                            labels: data.labels || [],
+                            datasets: [{
+                                label: 'Doanh thu (VND)',
+                                data: data.values || [],
+                                borderColor: '#1d4ed8',
+                                backgroundColor: 'rgba(29, 78, 216, 0.08)',
+                                borderWidth: 2,
+                                tension: 0.3,
+                                fill: true,
+                                pointRadius: 3,
+                                pointBackgroundColor: '#1d4ed8'
+                            }]
                         },
-                        plugins: {
-                            tooltip: {
-                                callbacks: {
-                                    label: function(context) {
-                                        return 'Doanh thu: ' + formatCurrency(context.parsed.y);
-                                    }
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            scales: {
+                                y: {
+                                    beginAtZero: true,
+                                    grid: { color: 'rgba(17, 24, 39, 0.06)' },
+                                    ticks: { font: { family: "'JetBrains Mono', monospace", size: 11 } }
+                                },
+                                x: {
+                                    grid: { display: false },
+                                    ticks: { font: { family: "'Plus Jakarta Sans', sans-serif", size: 12 } }
                                 }
                             },
-                            legend: {
-                                display: false
+                            plugins: {
+                                legend: { display: false }
                             }
                         }
-                    }
+                    });
+                })
+                .catch(function (err) {
+                    console.error('Error loading revenue chart:', err);
                 });
-            })
-            .catch(error => {
-                console.error('Lỗi khi tải dữ liệu biểu đồ:', error);
-                // Hiển thị lỗi nếu không tải được
-                const chartContainer = document.getElementById('revenueChart').parentElement;
-                chartContainer.innerHTML = `<div class="d-flex h-100 justify-content-center align-items-center text-danger">
-                                                <span>Không thể tải dữ liệu biểu đồ.</span>
-                                            </div>`;
-            });
-    });
-</script>
-@endsection
+        });
+    </script>
+@endpush

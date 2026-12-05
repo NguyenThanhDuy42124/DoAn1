@@ -1,209 +1,186 @@
-@extends('layouts.SellerDashBoard') {{-- Đảm bảo tên layout của bạn chính xác --}}
+@extends('layouts.SellerDashBoard')
+
+@section('title', 'Thống kê & Báo cáo — DDK Mobile Market')
 
 @section('content')
-
-<div class="d-sm-flex align-items-center justify-content-between mb-4">
-    <h1 class="h3 mb-0 text-gray-800">Thống kê & Báo cáo</h1>
-</div>
-
-<div class="row">
-
-    <div class="col-lg-7">
-        <div class="card shadow-sm h-100">
-            <div class="card-header py-3">
-                <h6 class="m-0 font-weight-bold text-primary">Top 5 Khách hàng (Theo doanh thu)</h6>
+    <div class="container-fluid px-0">
+        <div class="dashboard-page-header">
+            <div>
+                <h1 class="dashboard-page-title">Thống kê &amp; Báo cáo doanh thu</h1>
+                <p class="dashboard-page-subtitle">Phân tích khách hàng chi tiêu cao và xuất dữ liệu đơn hàng theo khoảng thời gian.</p>
             </div>
-            <div class="card-body">
-                <div style="position: relative; height: 350px;">
-                    <canvas id="topCustomersChart"></canvas>
+        </div>
+
+        <div class="row g-4 mb-4">
+            <div class="col-12 col-lg-5">
+                <div class="dashboard-card h-100">
+                    <div class="dashboard-card-header">
+                        <h2 class="dashboard-card-title">Khách hàng mua nhiều nhất</h2>
+                        <span class="text-muted small">Theo tổng giá trị</span>
+                    </div>
+                    <div class="dashboard-card-body">
+                        <div class="chart-canvas-wrap">
+                            <canvas id="topCustomersChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-12 col-lg-7">
+                <div class="dashboard-card h-100">
+                    <div class="dashboard-card-header">
+                        <h2 class="dashboard-card-title">Biểu đồ doanh thu</h2>
+                        <div class="btn-group btn-group-sm" id="revenue-filter-group" role="group" aria-label="Chọn chu kỳ doanh thu">
+                            <button type="button" class="btn btn-outline-primary active" data-range="7d" data-type="bar">7 ngày</button>
+                            <button type="button" class="btn btn-outline-primary" data-range="1m" data-type="bar">1 tháng</button>
+                            <button type="button" class="btn btn-outline-primary" data-range="1y" data-type="line">1 năm</button>
+                        </div>
+                    </div>
+                    <div class="dashboard-card-body">
+                        <div class="chart-canvas-wrap">
+                            <canvas id="dynamicRevenueChart"></canvas>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
+
+        @livewire('seller.export-report-form')
     </div>
+@endsection
 
-    <div class="col-lg-5">
-        <div class="card shadow-sm h-100">
-            <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
-                <h6 class="m-0 font-weight-bold text-primary">Doanh thu theo thời gian</h6>
-                <div class="btn-group btn-group-sm" id="revenue-filter-group">
-                    <button type="button" class="btn btn-outline-primary active" data-range="7d" data-type="bar">7 ngày</button>
-                    <button type="button" class="btn btn-outline-primary" data-range="1m" data-type="bar">1 tháng</button>
-                    <button type="button" class="btn btn-outline-primary" data-range="1y" data-type="line">1 năm</button>
-                </div>
-            </div>
-            <div class="card-body">
-                <div style="position: relative; height: 350px;">
-                    <canvas id="dynamicRevenueChart"></canvas>
-                </div>
-            </div>
-        </div>
-    </div>
+@push('scripts')
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            if (typeof Chart === 'undefined') return;
 
-</div> <div class="card shadow-sm mt-4">
-   {{--
-  PHẦN 3: THAY THẾ FORM HTML BẰNG LIVEWIRE COMPONENT
-  Xóa toàn bộ <div class="card shadow-sm mt-4">...</div> cũ
-  và thay bằng dòng này:
---}}
-@livewire('seller.export-report-form')
-</div>
+            const topCustomerLabels = @json($topCustomerLabels ?? []);
+            const topCustomerValues = @json($topCustomerValues ?? []);
 
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+            const topCustomersEl = document.getElementById('topCustomersChart');
+            if (topCustomersEl) {
+                if (topCustomerLabels.length === 0) {
+                    topCustomersEl.parentElement.innerHTML =
+                        '<div class="d-flex h-100 justify-content-center align-items-center text-muted small">Chưa có dữ liệu khách hàng.</div>';
+                } else {
+                    new Chart(topCustomersEl.getContext('2d'), {
+                        type: 'bar',
+                        data: {
+                            labels: topCustomerLabels,
+                            datasets: [{
+                                label: 'Tổng chi tiêu (VND)',
+                                data: topCustomerValues,
+                                backgroundColor: ['#1d4ed8', '#3b82f6', '#60a5fa', '#93c5fd', '#cbd5e1'],
+                                borderRadius: 4
+                            }]
+                        },
+                        options: {
+                            indexAxis: 'y',
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            scales: {
+                                x: {
+                                    beginAtZero: true,
+                                    grid: { color: 'rgba(17, 24, 39, 0.06)' },
+                                    ticks: { font: { family: "'JetBrains Mono', monospace", size: 11 } }
+                                },
+                                y: {
+                                    grid: { display: false }
+                                }
+                            },
+                            plugins: {
+                                legend: { display: false }
+                            }
+                        }
+                    });
+                }
+            }
 
-<script>
-    document.addEventListener("DOMContentLoaded", function() {
-
-        // --- HÀM HELPER (Giữ nguyên) ---
-        function formatCurrency(value) {
-            return new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(value);
-        }
-        function formatShort(value) {
-            if (value >= 1000000) return (value / 1000000) + ' Tr';
-            if (value >= 1000) return (value / 1000) + ' k';
-            return formatCurrency(value);
-        }
-
-        // --- BIỂU ĐỒ 1: TOP 5 KHÁCH HÀNG (MỚI) ---
-        const topCustomerLabels = @json($topCustomerLabels ?? []);
-        const topCustomerValues = @json($topCustomerValues ?? []);
-
-        if (document.getElementById('topCustomersChart')) {
-            // Kiểm tra nếu không có dữ liệu
-            if (topCustomerValues.length === 0) {
-                 document.getElementById('topCustomersChart').parentElement.innerHTML = '<div class="d-flex h-100 justify-content-center align-items-center text-muted">Chưa có dữ liệu khách hàng.</div>';
-            } else {
-                const ctxTopCustomers = document.getElementById('topCustomersChart').getContext('2d');
-                new Chart(ctxTopCustomers, {
-                    type: 'bar', // Biểu đồ cột
+            const dynamicCanvas = document.getElementById('dynamicRevenueChart');
+            let dynamicChart = null;
+            if (dynamicCanvas) {
+                dynamicChart = new Chart(dynamicCanvas.getContext('2d'), {
+                    type: 'bar',
                     data: {
-                        labels: topCustomerLabels,
+                        labels: [],
                         datasets: [{
-                            label: 'Tổng chi tiêu',
-                            data: topCustomerValues,
-                            backgroundColor: [
-                                'rgba(0, 123, 255, 0.7)',
-                                'rgba(40, 167, 69, 0.7)',
-                                'rgba(255, 193, 7, 0.7)',
-                                'rgba(220, 53, 69, 0.7)',
-                                'rgba(23, 162, 184, 0.7)'
-                            ],
-                            borderColor: '#fff',
-                            borderWidth: 1
+                            label: 'Doanh thu (VND)',
+                            data: [],
+                            backgroundColor: '#1d4ed8',
+                            borderColor: '#1d4ed8',
+                            borderWidth: 2,
+                            tension: 0.25,
+                            fill: false,
+                            borderRadius: 4
                         }]
                     },
                     options: {
-                        indexAxis: 'y', // <-- Biến thành biểu đồ cột NGANG
                         responsive: true,
                         maintainAspectRatio: false,
                         scales: {
-                            x: { // Trục X (tiền)
+                            y: {
                                 beginAtZero: true,
-                                ticks: { callback: formatShort }
+                                grid: { color: 'rgba(17, 24, 39, 0.06)' },
+                                ticks: { font: { family: "'JetBrains Mono', monospace", size: 11 } }
+                            },
+                            x: {
+                                grid: { display: false }
                             }
                         },
                         plugins: {
-                            legend: {
-                                display: false
-                            },
-                            tooltip: {
-                                callbacks: {
-                                    label: (context) => 'Tổng chi tiêu: ' + formatCurrency(context.parsed.x)
-                                }
-                            }
+                            legend: { display: false }
                         }
                     }
                 });
-            }
-        }
 
-        // --- BIỂU ĐỒ 2: DOANH THU ĐỘNG (Giữ nguyên) ---
-        const ctxDynamic = document.getElementById('dynamicRevenueChart').getContext('2d');
-        const dynamicChart = new Chart(ctxDynamic, {
-            type: 'bar',
-            data: { labels: [], datasets: [{
-                label: 'Doanh thu', data: [],
-                backgroundColor: 'rgba(40, 167, 69, 0.5)',
-                borderColor: 'rgba(40, 167, 69, 1)',
-                borderWidth: 1, borderRadius: 5,
-                fill: true, tension: 0.1
-            }]},
-            options: {
-                responsive: true, maintainAspectRatio: false,
-                scales: { y: { beginAtZero: true, ticks: { callback: formatShort } } },
-                plugins: {
-                    tooltip: { callbacks: { label: (context) => 'Doanh thu: ' + formatCurrency(context.parsed.y) } },
-                    legend: { display: false }
+                function loadRevenueChart(range, chartType) {
+                    const url = `{{ route("seller.api.revenue.report") }}?range=${encodeURIComponent(range)}`;
+                    fetch(url)
+                        .then(res => res.json())
+                        .then(data => {
+                            dynamicChart.config.type = chartType;
+                            dynamicChart.data.labels = data.labels || [];
+                            dynamicChart.data.datasets[0].data = data.values || [];
+                            dynamicChart.data.datasets[0].backgroundColor = chartType === 'line'
+                                ? 'rgba(29, 78, 216, 0.1)'
+                                : '#1d4ed8';
+                            dynamicChart.data.datasets[0].fill = chartType === 'line';
+                            dynamicChart.update();
+                        })
+                        .catch(function () {
+                            if (dynamicCanvas.parentElement) {
+                                dynamicCanvas.parentElement.innerHTML =
+                                    '<div class="d-flex h-100 justify-content-center align-items-center text-danger small">Không thể tải dữ liệu biểu đồ.</div>';
+                            }
+                        });
                 }
-            }
-        });
 
-        function fetchAndUpdateChart(range, chartType) {
-            const url = `{{ route("seller.api.revenue.report") }}`;
-            fetch(`${url}?range=${range}`)
-                .then(response => response.json())
-                .then(data => {
-                    dynamicChart.config.type = chartType;
-                    dynamicChart.data.labels = data.labels;
-                    dynamicChart.data.datasets[0].data = data.values;
-                    if(chartType === 'line') {
-                        dynamicChart.data.datasets[0].backgroundColor = 'rgba(40, 167, 69, 0.1)';
-                        dynamicChart.data.datasets[0].borderColor = 'rgba(40, 167, 69, 1)';
-                    } else {
-                        dynamicChart.data.datasets[0].backgroundColor = 'rgba(40, 167, 69, 0.5)';
-                        dynamicChart.data.datasets[0].borderColor = 'rgba(40, 167, 69, 1)';
-                    }
-                    dynamicChart.update();
-                })
-                .catch(error => {
-                    console.error('Lỗi tải biểu đồ động:', error);
-                    document.getElementById('dynamicRevenueChart').parentElement.innerHTML = '<span class="text-danger">Không thể tải dữ liệu.</span>';
+                const filterButtons = document.querySelectorAll('#revenue-filter-group button');
+                filterButtons.forEach(btn => {
+                    btn.addEventListener('click', function () {
+                        filterButtons.forEach(b => b.classList.remove('active'));
+                        this.classList.add('active');
+                        loadRevenueChart(this.dataset.range || '7d', this.dataset.type || 'bar');
+                    });
                 });
-        }
 
-        const filterButtons = document.querySelectorAll('#revenue-filter-group button');
-        filterButtons.forEach(button => {
-            button.addEventListener('click', function() {
-                filterButtons.forEach(btn => btn.classList.remove('active'));
-                this.classList.add('active');
-                const range = this.dataset.range;
-                const type = this.dataset.type;
-                fetchAndUpdateChart(range, type);
-            });
-        });
-
-        fetchAndUpdateChart('7d', 'bar');
-
-        // --- PHẦN 3: VALIDATE DATE RANGE (Giữ nguyên) ---
-        const startDateInput = document.getElementById('start_date');
-        const endDateInput = document.getElementById('end_date');
-        const errorContainer = document.getElementById('date-range-error');
-
-        function validateDateRange() {
-            const startVal = startDateInput.value;
-            const endVal = endDateInput.value;
-            const MAX_RANGE_DAYS = 15;
-
-            errorContainer.textContent = '';
-            if (startVal && endVal) {
-                const startDate = new Date(startVal);
-                const endDate = new Date(endVal);
-
-                if (endDate < startDate) {
-                    errorContainer.textContent = 'Lỗi: Ngày kết thúc không thể trước ngày bắt đầu.';
-                    return;
-                }
-                const diffMs = endDate.getTime() - startDate.getTime();
-                const diffDays = diffMs / (1000 * 60 * 60 * 24);
-
-                if (diffDays >= MAX_RANGE_DAYS) {
-                    errorContainer.textContent = `Lỗi: Chỉ được xuất báo cáo trong khoảng ${MAX_RANGE_DAYS} ngày hoặc ít hơn.`;
-                }
+                loadRevenueChart('7d', 'bar');
             }
-        }
-        startDateInput.addEventListener('change', validateDateRange);
-        endDateInput.addEventListener('change', validateDateRange);
 
-    });
-</script>
-
-@endsection
+            const startDateInput = document.getElementById('start_date');
+            const endDateInput = document.getElementById('end_date');
+            const errorContainer = document.getElementById('date-range-error');
+            if (startDateInput && endDateInput && errorContainer) {
+                const validateRange = function () {
+                    if (startDateInput.value && endDateInput.value && startDateInput.value > endDateInput.value) {
+                        errorContainer.textContent = 'Ngày bắt đầu không được lớn hơn ngày kết thúc.';
+                    } else {
+                        errorContainer.textContent = '';
+                    }
+                };
+                startDateInput.addEventListener('change', validateRange);
+                endDateInput.addEventListener('change', validateRange);
+            }
+        });
+    </script>
+@endpush

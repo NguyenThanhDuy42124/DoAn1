@@ -1,66 +1,65 @@
 @extends('layouts.AdminDashBoard')
-@section('content')
-<div class="container">
-    {{-- Sử dụng cấu trúc card giống như UserManager.blade.php --}}
-    <div class="card shadow-sm">
 
-        {{-- Card Header: Chứa tiêu đề trang --}}
-        <div class="card-header d-flex justify-content-between align-items-center">
-            <h4 class="mb-0">Quản lý sản phẩm</h4>
+@section('title', 'Quản lý sản phẩm — DDK Mobile Market')
+
+@section('content')
+    <div class="container-fluid px-0">
+        <div class="dashboard-page-header">
             <div>
-                {{-- Bạn có thể thêm các nút chung (như Thêm mới) ở đây nếu cần --}}
-                {{-- <a class="btn btn-sm btn-primary" href="#">
-                    <i class="fas fa-plus"></i> Thêm mới
-                </a> --}}
+                <h1 class="dashboard-page-title">Quản lý sản phẩm</h1>
+                <p class="dashboard-page-subtitle">Kiểm duyệt tin đăng mới, giám sát toàn bộ sản phẩm và xử lý vi phạm.</p>
             </div>
         </div>
 
-        {{-- Card Body: Chứa nội dung chính của trang --}}
-        <div class="card-body">
-            @if(session('message') || session('error'))
-            <div class="mb-4 alert alert-info">
-                {{-- Hiển thị thông báo thành công hoặc lỗi --}}
-
-                <h5 class="alert-heading">{{ session('message') }}</h5>
-                <h5 class="alert-heading">{{ session('error') }}</h5>
-
+        @if (session('message'))
+            <div class="alert alert-success alert-dismissible fade show mb-3" role="alert">
+                {{ session('message') }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Đóng"></button>
             </div>
-            @endif
-            {{--
-              THAY ĐỔI: Chuyển từ "nav-tabs" sang "nav-pills" (kiểu viên thuốc)
-              Thêm "nav-fill" để các tab có chiều rộng bằng nhau và lấp đầy không gian.
-            --}}
-            <ul class="nav nav-pills nav-fill mb-4">
-                <li class="nav-item">
-                    <a class="nav-link {{ (request('tab') == 'pending' || !request('tab')) ? 'active' : '' }}" href="{{ route('admin.products.index', ['tab' => 'pending']) }}">
-                        Chờ duyệt {{-- Thêm count sau --}}
-                    </a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link {{ request('tab') == 'all' ? 'active' : '' }}" href="{{ route('admin.products.index', ['tab' => 'all']) }}">
-                        Tất cả
-                    </a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link {{ request('tab') == 'categories' ? 'active' : '' }}" href="{{ route('admin.products.index', ['tab' => 'categories']) }}">
-                        Danh mục
-                    </a>
-                </li>
-            </ul>
+        @endif
 
-            {{-- Tab content (Nội dung bảng Livewire của bạn) --}}
-            <div class="tab-content">
-                @if(request('tab') == 'pending' || !request('tab')) {{-- Default pending --}}
+        @if (session('error'))
+            <div class="alert alert-danger alert-dismissible fade show mb-3" role="alert">
+                {{ session('error') }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Đóng"></button>
+            </div>
+        @endif
+
+        @php
+            $currentTab = request('tab', 'pending');
+        @endphp
+
+        <nav class="console-nav-tabs" aria-label="Phân loại quản lý sản phẩm">
+            <a class="console-tab-link {{ $currentTab === 'pending' ? 'is-active' : '' }}"
+                href="{{ route('admin.products.index', ['tab' => 'pending']) }}">
+                <i class="bi bi-hourglass-split"></i> Chờ duyệt
+            </a>
+            <a class="console-tab-link {{ $currentTab === 'all' ? 'is-active' : '' }}"
+                href="{{ route('admin.products.index', ['tab' => 'all']) }}">
+                <i class="bi bi-grid"></i> Tất cả sản phẩm
+            </a>
+            <a class="console-tab-link {{ $currentTab === 'hidden-rejected' ? 'is-active' : '' }}"
+                href="{{ route('admin.products.index', ['tab' => 'hidden-rejected']) }}">
+                <i class="bi bi-eye-slash"></i> Đã ẩn &amp; Từ chối
+            </a>
+            <a class="console-tab-link {{ $currentTab === 'categories' ? 'is-active' : '' }}"
+                href="{{ route('admin.products.index', ['tab' => 'categories']) }}">
+                <i class="bi bi-folder2"></i> Quản lý danh mục
+            </a>
+        </nav>
+
+        <div>
+            @if ($currentTab === 'pending')
                 @livewire('admin.products.pending')
-                @elseif(request('tab') == 'all')
+            @elseif ($currentTab === 'all')
                 @livewire('admin.products.all')
-                @elseif(request('tab') == 'hidden-rejected')
+            @elseif ($currentTab === 'hidden-rejected')
                 @livewire('admin.products.hidden-rejected')
-                @elseif(request('tab') == 'categories')
+            @elseif ($currentTab === 'categories')
                 @livewire('admin.categories.manager')
-                @endif
-            </div>
-        </div> {{-- End card-body --}}
-    </div> {{-- End card --}}
-</div> {{-- End container --}}
+            @else
+                @livewire('admin.products.pending')
+            @endif
+        </div>
+    </div>
 @endsection
